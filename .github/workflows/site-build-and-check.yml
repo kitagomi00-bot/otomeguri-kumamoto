@@ -1,0 +1,147 @@
+name: Site build and basic checks (manual, no deployment)
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Build reviewed source or check reviewed static output"
+        required: true
+        type: choice
+        options:
+          - check-static
+          - build-approved
+        default: check-static
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-site-manual-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      ASTRO_TELEMETRY_DISABLED: '1'
+      NPM_CONFIG_AUDIT: 'false'
+      NPM_CONFIG_FUND: 'false'
+    steps:
+      - name: Check out only this public repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Require reviewed public input
+        env:
+          TASK: ${{ inputs.task }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$TASK" in
+            check-static)
+              test -f site/index.html || { echo 'No approved static site registered.'; exit 1; }
+              ;;
+            build-approved)
+              test -f build-input/package.json && test -f build-input/package-lock.json && test -f build-input/astro.config.mjs || { echo 'No approved build input registered.'; exit 1; }
+              ;;
+            *) exit 1 ;;
+          esac
+      - name: Set up Node.js 24
+        if: inputs.task == 'build-approved'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build approved public inputs
+        if: inputs.task == 'build-approved'
+        working-directory: build-input
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm exec --no -- astro build
+          test -f dist/index.html
+      - name: Check static files and local references
+        env:
+          TASK: ${{ inputs.task }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$TASK" == build-approved ]]; then root=build-input/dist; else root=site; fi
+          python3 - "$root" <<'PY'
+          import sys
+          from collections import Counter
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlsplit, unquote
+          root = Path(sys.argv[1]).resolve(strict=True)
+          if not (root / "index.html").is_file():
+              raise SystemExit("Missing index.html")
+          forbidden = {".git", ".github", "node_modules", "src", "data", "docs", "evidence", "fixtures", "scripts", "tests"}
+          allowed = {".html", ".css", ".js", ".mjs", ".webp", ".png", ".jpg", ".jpeg", ".avif", ".gif", ".svg", ".ico", ".woff", ".woff2", ".txt", ".xml"}
+          files, errors, pages = {}, [], {}
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.ids, self.refs = set(), []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if a.get("id"):
+                      if a["id"] in self.ids:
+                          errors.append("duplicate anchor")
+                      self.ids.add(a["id"])
+                  if tag == "base":
+                      errors.append("base element requires review")
+                  for key in ("href", "src", "poster", "action"):
+                      if a.get(key):
+                          self.refs.append(a[key])
+                  if a.get("srcset") and not a["srcset"].startswith("data:"):
+                      self.refs.extend(p.strip().split()[0] for p in a["srcset"].split(",") if p.strip())
+                  if tag == "form" and a.get("action"):
+                      errors.append("form action requires review")
+                  if tag == "meta" and a.get("http-equiv", "").lower() == "refresh":
+                      errors.append("refresh redirect requires review")
+          for path in root.rglob("*"):
+              if path.is_symlink():
+                  errors.append("symlink")
+                  continue
+              if not path.is_file():
+                  continue
+              name = path.relative_to(root).as_posix()
+              if any(p.startswith(".") or p in forbidden for p in name.split("/")):
+                  errors.append("forbidden path")
+              if path.suffix.lower() not in allowed and name != "_headers":
+                  errors.append("unexpected file type")
+              if name.startswith(("areas/", "draft/")):
+                  errors.append("internal or multi-region route")
+              files[name] = path
+          for name, path in files.items():
+              if path.suffix.lower() == ".html":
+                  page = Page()
+                  page.feed(path.read_text(encoding="utf-8"))
+                  page.close()
+                  pages[name] = page
+          for name, page in pages.items():
+              for ref in page.refs:
+                  url = urlsplit(urljoin("https://site.invalid/" + name, ref))
+                  if url.scheme in {"tel", "mailto"}:
+                      errors.append("contact link requires review")
+                  if url.scheme != "https" or url.netloc != "site.invalid":
+                      continue
+                  dest = unquote(url.path).lstrip("/")
+                  targets = [dest + "index.html"] if not dest or dest.endswith("/") else [dest, dest + "/index.html"]
+                  existing = [p for p in targets if p in files]
+                  if not existing:
+                      errors.append("missing local destination")
+                  elif url.fragment and any(p in pages for p in existing) and not any(unquote(url.fragment) in pages[p].ids for p in existing if p in pages):
+                      errors.append("missing local anchor")
+          print("HTML pages:", len(pages), "Files:", len(files))
+          for issue, count in sorted(Counter(errors).items()):
+              print(issue + ":", count)
+          if errors:
+              raise SystemExit("Basic checks failed. Review before publication.")
+          print("Basic static checks passed. No deployment or artifact upload.")
+          PY
