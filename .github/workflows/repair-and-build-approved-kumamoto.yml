@@ -93,7 +93,7 @@ jobs:
               if f.is_symlink(): raise SystemExit('Symlink prohibited.')
               if f.is_file(): actual[f.relative_to(root).as_posix()]=hashlib.sha256(f.read_bytes()).hexdigest()
           if expected!=actual: raise SystemExit('Public input differs from approval manifest.')
-          # Apply only the four owner-authorized corrections, to the exact approved base.
+          # Apply only the five reviewed corrections, to the exact approved base.
           if hashlib.sha256(archive.read_bytes()).hexdigest()!='16402a96d7ba92c076952430978dc48a5a27588ae8793a8f3417cae3ccb6c86c' or hashlib.sha256(Path('build-input-approval.json').read_bytes()).hexdigest()!='9290f8e9107c2bb6221e4ba2c238959fefd17b455e33977fef60583ec44a6e11':
               raise SystemExit('Repair requires the original approved ZIP and manifest.')
           repairs = [
@@ -111,6 +111,13 @@ jobs:
               ('src/lib/content/round39-model-guides.mjs', '93ff8de6aa58cfb2f0e4fcdfa36379e1f734f61f8d73da13723962a7f45aef07', '430933cf71f6bda5472b38c145143ffe53079fab3b8ffa1c539fd2f8b239030a', [
                   ('R39_SOURCES.length!==6','R39_SOURCES.length!==8'),
                   ("text(s.scope,36,210,'source scope')", "text(s.scope,s.id==='RO-FP30-OLD'?28:36,210,'source scope')")]),
+              ("src/lib/content/round65-yamaha-thr30ii-depth.mjs", "b1d673f7efed46ee8d35d77b1c782ce8185729f4acdb663cca7e236b1edae841", "538d36f64e0ed7ca51da9286cc7eb56d630899132f942b5515e526c7a7e496d1", [
+                  ("const ids=['Y-THR-SPEC','Y-THR-MAIN'];","const ids=['Y-THR-SPEC','Y-THR-MAIN','L6-G10-SAFETY'];"),
+                  ("function requireMakerURL(url){","function requireMakerURL(url,id){"),
+                  ("if(link.protocol!=='https:'||link.hostname!=='jp.yamaha.com'||","const official=id==='L6-G10-SAFETY'?link.hostname==='line6.jp'&&link.pathname==='/g10recall/'&&!link.search:link.hostname==='jp.yamaha.com';\n    if(link.protocol!=='https:'||!official||"),
+                  ("R65 publisher URL must be Yamaha official HTTPS","R65 publisher URL must be approved manufacturer official HTTPS"),
+                  ("m.references?.length!==2","m.references?.length!==ids.length"),
+                  ("requireMakerURL(reference.url);","requireMakerURL(reference.url,reference.id);")]),
           ]
           for name,before,after,changes in repairs:
               target=root/name
@@ -126,7 +133,7 @@ jobs:
               expected[name]=after
           actual={f.relative_to(root).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in root.rglob('*') if f.is_file()}
           if expected!=actual: raise SystemExit('Repaired input differs from reviewed digests.')
-          print('Four repaired files match approved digests; 608 other files unchanged.')
+          print('Five repaired files match approved digests; 607 other files unchanged.')
           for f in ('package.json','package-lock.json','astro.config.mjs','public/robots.txt'):
               if f not in actual: raise SystemExit('Required input missing.')
           if (root/'public/robots.txt').read_text().strip()!='User-agent: *\nDisallow: /': raise SystemExit('Crawl policy changed.')
