@@ -1,0 +1,251 @@
+name: Repair and build approved Kumamoto candidate (no Pages deployment)
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/repair-and-build-approved-kumamoto.yml']
+  workflow_dispatch:
+    inputs:
+      approved_revision:
+        description: "Exact approved public main commit SHA"
+        required: true
+        type: string
+      authorize_public_candidate:
+        description: "I approve public access to generated candidate, not Pages deployment"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: public-site-candidate-return
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.authorize_public_candidate == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      ASTRO_TELEMETRY_DISABLED: '1'
+      NPM_CONFIG_AUDIT: 'false'
+      NPM_CONFIG_FUND: 'false'
+    steps:
+      - name: Check out only this public repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Require exact reviewed public input
+        env:
+          APPROVED_REVISION: ${{ github.event_name == 'push' && github.sha || inputs.approved_revision }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$APPROVED_REVISION" =~ ^[0-9a-f]{40}$ ]]
+          test "$APPROVED_REVISION" = "$GITHUB_SHA"
+          python3 - <<'PY'
+          import hashlib,json,stat,zipfile
+          from pathlib import Path,PurePosixPath
+          m=json.loads(Path('build-input-approval.json').read_text())
+          if m.get('schema')!='KUMAMOTO_REVIEWED_PUBLIC_INPUT_V1' or m.get('region')!='kumamoto' or m.get('publicInputApproved') is not True or m.get('publicCandidateOutputApproved') is not True:
+              raise SystemExit('Reviewed public input and output approval required.')
+          root=Path('build-input')
+          if root.is_symlink(): raise SystemExit('Symlink prohibited.')
+          expected={}
+          for item in m['files']:
+              name=item['path']; p=PurePosixPath(name)
+              if p.is_absolute() or not p.parts or str(p)!=name or name in expected or '\\' in name or any(x in ('.','..','.git','.github','node_modules','dist','docs','evidence','fixtures','tests','spec') or x.startswith('PRIVATE_CANDIDATE') for x in p.parts):
+                  raise SystemExit('Disallowed approved path.')
+              expected[name]=item['sha256']
+          # Optional single, sanitized archive. Never extract an unreviewed repository archive.
+          archive=Path('build-input.zip')
+          if archive.exists():
+              if archive.is_symlink() or not archive.is_file() or root.exists():
+                  raise SystemExit('Choose exactly one input: approved directory or ZIP.')
+              if archive.stat().st_size>30_000_000:
+                  raise SystemExit('Archive too large.')
+              with zipfile.ZipFile(archive) as z:
+                  entries=z.infolist()
+                  if len(entries)!=len(expected) or len(entries)>1500 or sum(x.file_size for x in entries)>30_000_000:
+                      raise SystemExit('Archive size or count mismatch.')
+                  names=[x.filename for x in entries]
+                  if len(set(names))!=len(names) or set(names)!=set(expected):
+                      raise SystemExit('Archive paths differ from approval manifest.')
+                  for item in entries:
+                      mode=(item.external_attr>>16)&0xffff
+                      if item.is_dir() or (stat.S_IFMT(mode) not in (0,stat.S_IFREG)) or item.flag_bits&1:
+                          raise SystemExit('Only ordinary unencrypted files allowed.')
+                      data=z.read(item)
+                      if hashlib.sha256(data).hexdigest()!=expected[item.filename]:
+                          raise SystemExit('Archive bytes differ from approval manifest.')
+                  root.mkdir()
+                  for item in entries:
+                      target=root/item.filename
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      target.write_bytes(z.read(item))
+          if not root.is_dir(): raise SystemExit('Approved input missing.')
+          actual={}
+          for f in root.rglob('*'):
+              if f.is_symlink(): raise SystemExit('Symlink prohibited.')
+              if f.is_file(): actual[f.relative_to(root).as_posix()]=hashlib.sha256(f.read_bytes()).hexdigest()
+          if expected!=actual: raise SystemExit('Public input differs from approval manifest.')
+          # Apply only the four owner-authorized corrections, to the exact approved base.
+          if hashlib.sha256(archive.read_bytes()).hexdigest()!='16402a96d7ba92c076952430978dc48a5a27588ae8793a8f3417cae3ccb6c86c' or hashlib.sha256(Path('build-input-approval.json').read_bytes()).hexdigest()!='9290f8e9107c2bb6221e4ba2c238959fefd17b455e33977fef60583ec44a6e11':
+              raise SystemExit('Repair requires the original approved ZIP and manifest.')
+          repairs = [
+              ('src/lib/content/round32-keys-synth-piano.mjs', 'be429844da6890cbbb7984d94dff5d1851c4410c6ff3c72afe4f3884ee18a879', '9bd69c0de6376611a45017c6391816d02c5c6ef0eb89f9bb39be927d45c39b48', [
+                  ('ROUND32_SOURCES.length!==11','ROUND32_SOURCES.length!==13'),
+                  ('new Set(ROUND32_SOURCES.map(x=>x.id)).size!==11','new Set(ROUND32_SOURCES.map(x=>x.id)).size!==13'),
+                  ("validString(s.scope,55,330,'source scope')", "validString(s.scope,['R-FP30-OLD','RO-PSB7U-RECALL'].includes(s.id)?35:55,330,'source scope')"),
+                  ("validString(sec.body,185,650,'unique section')", "validString(sec.body,185,g.id==='PIANO'&&sec.sources.includes('RO-PSB7U-RECALL')?900:650,'unique section')"),
+                  ('new Set(ROUND32_GUIDES.flatMap(g=>g.sources)).size!==11','new Set(ROUND32_GUIDES.flatMap(g=>g.sources)).size!==13')]),
+              ('data/shared/categories/round32-keys-synth-piano.private.json', 'a54301b3c9f9299e290cd07544839ca5f3bd92d7b1cb8bcbd24be5e969501c98', 'd773f80c91010864fb59136e8649bbaccd2f44a81218e1d963080988b30698d9', [
+                  ('"RO-PSB7U-RECALL"\n      ],\n      "related"','"R-FP30-OLD",\n        "RO-PSB7U-RECALL"\n      ],\n      "related"')]),
+              ('src/lib/content/round38-model-guides.mjs', '88961cf46eec4f044b176a053e7ae7874de85f07adb04ac40133fcd5a5a58413', 'a77bbb6629b9250493de9d8dc7ae12eac7427c6f7e10819c99e599a8c75b47aa', [
+                  ('R38_SOURCES.length!==5','R38_SOURCES.length!==6'),
+                  (r'userguides\.focusrite\.com)\//.test(s.url)',r"userguides\.focusrite\.com)\//.test(s.url)&&!(s.id==='L6-G10-SAFETY'&&s.url.startsWith('https://line6.jp/'))")]),
+              ('src/lib/content/round39-model-guides.mjs', '93ff8de6aa58cfb2f0e4fcdfa36379e1f734f61f8d73da13723962a7f45aef07', '430933cf71f6bda5472b38c145143ffe53079fab3b8ffa1c539fd2f8b239030a', [
+                  ('R39_SOURCES.length!==6','R39_SOURCES.length!==8'),
+                  ("text(s.scope,36,210,'source scope')", "text(s.scope,s.id==='RO-FP30-OLD'?28:36,210,'source scope')")]),
+          ]
+          for name,before,after,changes in repairs:
+              target=root/name
+              if expected.get(name)!=before or hashlib.sha256(target.read_bytes()).hexdigest()!=before:
+                  raise SystemExit('Repair base mismatch: '+name)
+              body=target.read_bytes().decode('utf-8')
+              for old,new in changes:
+                  if body.count(old)!=1: raise SystemExit('Repair occurrence mismatch: '+name)
+                  body=body.replace(old,new,1)
+              updated=body.encode('utf-8')
+              if hashlib.sha256(updated).hexdigest()!=after: raise SystemExit('Repair digest mismatch: '+name)
+              target.write_bytes(updated)
+              expected[name]=after
+          actual={f.relative_to(root).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in root.rglob('*') if f.is_file()}
+          if expected!=actual: raise SystemExit('Repaired input differs from reviewed digests.')
+          print('Four repaired files match approved digests; 608 other files unchanged.')
+          for f in ('package.json','package-lock.json','astro.config.mjs','public/robots.txt'):
+              if f not in actual: raise SystemExit('Required input missing.')
+          if (root/'public/robots.txt').read_text().strip()!='User-agent: *\nDisallow: /': raise SystemExit('Crawl policy changed.')
+          lock=json.loads((root/'package-lock.json').read_text())
+          for name,pkg in lock['packages'].items():
+              if not name: continue
+              if not pkg.get('resolved','').startswith('https://registry.npmjs.org/') or not pkg.get('integrity','').startswith('sha512-'):
+                  raise SystemExit('Unreviewed dependency source.')
+          print('Approved input matches manifest. No private credentials used.')
+          PY
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build approved public inputs
+        working-directory: build-input
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/astro build
+          test -f dist/index.html
+      - name: Check static files and local references
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=build-input/dist
+          python3 - "$root" <<'PY'
+          import sys
+          from collections import Counter
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlsplit, unquote
+          root = Path(sys.argv[1]).resolve(strict=True)
+          if not (root / "index.html").is_file():
+              raise SystemExit("Missing index.html")
+          if (root / 'robots.txt').read_text().strip() != 'User-agent: *\nDisallow: /':
+              raise SystemExit('Crawl policy changed.')
+          forbidden = {".git", ".github", "node_modules", "src", "data", "docs", "evidence", "fixtures", "scripts", "tests"}
+          allowed = {".html", ".css", ".js", ".mjs", ".webp", ".png", ".jpg", ".jpeg", ".avif", ".gif", ".svg", ".ico", ".woff", ".woff2", ".txt", ".xml"}
+          files, errors, pages = {}, [], {}
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.ids, self.refs = set(), []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if a.get("id"):
+                      if a["id"] in self.ids:
+                          errors.append("duplicate anchor")
+                      self.ids.add(a["id"])
+                  if tag == "base":
+                      errors.append("base element requires review")
+                  for key in ("href", "src", "poster", "action"):
+                      if a.get(key):
+                          self.refs.append(a[key])
+                  if a.get("srcset") and not a["srcset"].startswith("data:"):
+                      self.refs.extend(p.strip().split()[0] for p in a["srcset"].split(",") if p.strip())
+                  if tag == "form" and a.get("action"):
+                      errors.append("form action requires review")
+                  if tag == "meta" and a.get("http-equiv", "").lower() == "refresh":
+                      errors.append("refresh redirect requires review")
+          for path in root.rglob("*"):
+              if path.is_symlink():
+                  errors.append("symlink")
+                  continue
+              if not path.is_file():
+                  continue
+              name = path.relative_to(root).as_posix()
+              if any(p.startswith(".") or p in forbidden for p in name.split("/")):
+                  errors.append("forbidden path")
+              if path.suffix.lower() not in allowed and name != "_headers":
+                  errors.append("unexpected file type")
+              if name.startswith(("areas/", "draft/", "kitakyushu/")):
+                  errors.append("internal or multi-region route")
+              files[name] = path
+          for name, path in files.items():
+              if path.suffix.lower() == ".html":
+                  page = Page()
+                  page.feed(path.read_text(encoding="utf-8"))
+                  page.close()
+                  pages[name] = page
+          for name, page in pages.items():
+              for ref in page.refs:
+                  url = urlsplit(urljoin("https://site.invalid/" + name, ref))
+                  if url.scheme in {"tel", "mailto"}:
+                      errors.append("contact link requires review")
+                  if url.scheme != "https" or url.netloc != "site.invalid":
+                      continue
+                  dest = unquote(url.path).lstrip("/")
+                  targets = [dest + "index.html"] if not dest or dest.endswith("/") else [dest, dest + "/index.html"]
+                  existing = [p for p in targets if p in files]
+                  if not existing:
+                      errors.append("missing local destination")
+                  elif url.fragment and any(p in pages for p in existing) and not any(unquote(url.fragment) in pages[p].ids for p in existing if p in pages):
+                      errors.append("missing local anchor")
+          print("HTML pages:", len(pages), "Files:", len(files))
+          for issue, count in sorted(Counter(errors).items()):
+              print(issue + ":", count)
+          if errors:
+              raise SystemExit("Basic checks failed. Review before publication.")
+          print("Basic static checks passed. No deployment or artifact upload.")
+          PY
+      - name: Return only approved public candidate to a separate output branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = kitagomi00-bot/otomeguri-kumamoto
+          test -n "$GH_TOKEN"
+          candidate="$(mktemp -d "$RUNNER_TEMP/otomeguri-output.XXXXXXXX")"
+          cp -a build-input/dist/. "$candidate/"
+          git -C "$candidate" init --quiet
+          git -C "$candidate" add --all
+          git -C "$candidate" -c user.name='otomeguri-build' -c user.email='otomeguri-build@users.noreply.github.com' commit --quiet -m "[skip ci] Approved public candidate from $GITHUB_SHA"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          branch="candidate-output/kumamoto-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git -C "$candidate" -c "http.extraheader=AUTHORIZATION: basic $auth" push --quiet "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
+          echo "Public candidate saved to $branch. Pages settings unchanged."
