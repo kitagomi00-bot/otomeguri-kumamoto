@@ -1,0 +1,147 @@
+name: Cloudflare Pages - reviewed static output only
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'Choose check, project creation, preview, production, or custom domain verification'
+        type: choice
+        required: true
+        default: check-only
+        options:
+          - check-only
+          - create-project
+          - deploy-preview
+          - deploy-production
+          - verify-custom-domain
+      approved_revision:
+        description: 'Exact approved 40-character static candidate SHA'
+        type: string
+        required: true
+        default: '58b366a4e7ffb308e28789498c0b14b07f6e342a'
+      authorize_cloudflare:
+        description: 'I approve the selected Cloudflare create or deploy operation'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: otomeguri-kumamoto-cloudflare-pages
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      REGION: 'kumamoto'
+      PROJECT: ${{ vars.CLOUDFLARE_PROJECT_NAME || 'otomeguri-kumamoto' }}
+      CUSTOM_DOMAIN: 'kumamoto.otomeguri-kaitori.com'
+      REVISION: ${{ inputs.approved_revision }}
+      TASK: ${{ inputs.task }}
+      AUTHORIZED: ${{ inputs.authorize_cloudflare }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Validate input before checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PROJECT" =~ ^[a-z0-9][a-z0-9-]{0,57}$ ]]
+          [[ "$PROJECT" == "otomeguri-$REGION" || "$PROJECT" == "otomeguri-$REGION-"* ]]
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          case "$TASK" in
+            check-only|verify-custom-domain) ;;
+            create-project|deploy-preview|deploy-production) test "$AUTHORIZED" = true ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        if: inputs.task != 'create-project'
+        with:
+          path: release-control
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: inputs.task != 'create-project'
+        with:
+          path: candidate
+          ref: ${{ inputs.approved_revision }}
+          persist-credentials: false
+      - name: Stage exact reviewed static output and check paths
+        if: inputs.task != 'create-project'
+        run: |
+          python3 release-control/release-tools/stage_public_site.py stage --source candidate --site "$RUNNER_TEMP/site" --manifest "$RUNNER_TEMP/site-manifest.json" --region "$REGION" --revision "$REVISION"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install browser engines on public standard runner
+        if: inputs.task != 'create-project'
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/review-tools" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/review-tools/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Review local candidate before external deployment
+        if: inputs.task != 'create-project' && inputs.task != 'verify-custom-domain'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" > "$RUNNER_TEMP/local-site.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi; sleep 1; done
+          REVIEW_ORIGIN=http://127.0.0.1:8765 REVIEW_PLAYWRIGHT_MODULE="$RUNNER_TEMP/review-tools/node_modules/playwright/index.mjs" node release-control/release-tools/review_public_site.mjs
+      - name: Install reviewed Wrangler CLI without credentials
+        if: inputs.task == 'create-project' || inputs.task == 'deploy-preview' || inputs.task == 'deploy-production'
+        run: npm install --prefix "$RUNNER_TEMP/cf-tools" --no-save --no-package-lock --no-audit --no-fund wrangler@4.172.0
+      - name: Require matching preview before production
+        if: inputs.task == 'deploy-production'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 release-control/release-tools/stage_public_site.py verify-remote --manifest "$RUNNER_TEMP/site-manifest.json" --origin "https://migration-review.$PROJECT.pages.dev"
+          REVIEW_ORIGIN="https://migration-review.$PROJECT.pages.dev" REVIEW_PLAYWRIGHT_MODULE="$RUNNER_TEMP/review-tools/node_modules/playwright/index.mjs" node release-control/release-tools/review_public_site.mjs
+      - name: Create project or deploy approved files (no DNS change)
+        if: inputs.task == 'create-project' || inputs.task == 'deploy-preview' || inputs.task == 'deploy-production'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CI: 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-fA-F]{32}$ ]]
+          cd "$RUNNER_TEMP"
+          wrangler="$RUNNER_TEMP/cf-tools/node_modules/.bin/wrangler"
+          if [[ "$TASK" == create-project ]]; then
+            "$wrangler" pages project create "$PROJECT" --production-branch main
+          else
+            # Fail closed if the existing project is Git-integrated or uses a different production branch.
+            python3 - <<'PY'
+          import json, os
+          from urllib.request import Request, urlopen
+          account=os.environ['CLOUDFLARE_ACCOUNT_ID']; name=os.environ['PROJECT']
+          url=f'https://api.cloudflare.com/client/v4/accounts/{account}/pages/projects/{name}'
+          req=Request(url,headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN']})
+          with urlopen(req,timeout=30) as response:
+              result=json.load(response)
+          project=result.get('result') or {}
+          if result.get('success') is not True or project.get('name')!=name or project.get('production_branch')!='main' or project.get('source') is not None:
+              raise SystemExit('Expected a Direct Upload project with production branch main; no deployment.')
+          print('Direct Upload project and production branch confirmed.')
+          PY
+            branch=migration-review
+            if [[ "$TASK" == deploy-production ]]; then branch=main; fi
+            # No build-input ZIP, source code, repository metadata or internal documents are passed.
+            "$wrangler" pages deploy "$RUNNER_TEMP/site" --project-name "$PROJECT" --branch "$branch" --commit-hash "$REVISION"
+          fi
+      - name: Check deployed pages and all approved assets byte-for-byte
+        if: inputs.task == 'deploy-preview' || inputs.task == 'deploy-production' || inputs.task == 'verify-custom-domain'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$TASK" in
+            deploy-preview) origin="https://migration-review.$PROJECT.pages.dev" ;;
+            deploy-production) origin="https://$PROJECT.pages.dev" ;;
+            verify-custom-domain) origin="https://$CUSTOM_DOMAIN" ;;
+          esac
+          python3 release-control/release-tools/stage_public_site.py verify-remote --manifest "$RUNNER_TEMP/site-manifest.json" --origin "$origin"
+          REVIEW_ORIGIN="$origin" REVIEW_PLAYWRIGHT_MODULE="$RUNNER_TEMP/review-tools/node_modules/playwright/index.mjs" node release-control/release-tools/review_public_site.mjs
