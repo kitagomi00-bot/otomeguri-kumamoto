@@ -6,14 +6,14 @@ on:
         description: "Prepare offline Node.js / Astro runtime only (no site source or deployment)"
         type: choice
         options:
-          - prepare-offline-runtime
-        default: prepare-offline-runtime
+          - build-approved
+        default: build-approved
         required: true
 permissions:
   contents: read
 jobs:
   runtime:
-    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/preview-tools/dec08-runtime-20261211' && inputs.task == 'prepare-offline-runtime'
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/preview-tools/dec08-runtime-20261211' && inputs.task == 'build-approved'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
