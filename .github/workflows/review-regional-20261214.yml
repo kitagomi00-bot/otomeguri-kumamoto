@@ -2,7 +2,7 @@ name: Review latest regional ZIP - no deployment
 on:
   push:
     branches: ['review/20261214']
-    paths: ['release-candidate.zip']
+    paths: ['otomeguri_kumamoto_20261214_review_only.zip']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, os, zipfile, stat, re
           from pathlib import Path, PurePosixPath
-          z=Path('release-candidate.zip')
+          z=Path('otomeguri_kumamoto_20261214_review_only.zip')
           assert hashlib.sha256(z.read_bytes()).hexdigest()==os.environ['EXPECTED_SHA256'], 'Wrong candidate ZIP'
           root=Path(os.environ['RUNNER_TEMP'])/'candidate'
           root.mkdir()
