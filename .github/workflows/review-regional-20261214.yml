@@ -2,7 +2,7 @@ name: Review latest regional ZIP - no deployment
 on:
   push:
     branches: ['review/20261214']
-    paths: ['otomeguri_kumamoto_20261214_review_only.zip']
+    paths: ['otomeguri_kumamoto_20261214_review_only.zip', '.github/workflows/review-regional-20261214.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   review:
     if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/review/20261214'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       REGION: 'kumamoto'
