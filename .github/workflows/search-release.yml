@@ -48,6 +48,14 @@ jobs:
           path: baseline
           ref: 'a26647f9fc713b9dff9a4817eedf0d3ca208ffd0'
           persist-credentials: false
+      - name: Reconstruct text-delta candidate when no uploaded ZIP exists
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "$REVISION"
+          if [ ! -f candidate/release-candidate.zip ]; then
+            digest=$(sha256sum candidate/release-delta.json | cut -d' ' -f1)
+            python3 control/release-tools/rebuild_public_delta.py --region "$REGION" --baseline baseline/otomeguri_kumamoto_20261214_review_only.zip --candidate candidate --delta-sha256 "$digest" --output candidate/release-candidate.zip
+          fi
       - name: Check exact ZIP, SEO, prior pages and internal links
         run: |
           test "$(git -C candidate rev-parse HEAD)" = "$REVISION"
