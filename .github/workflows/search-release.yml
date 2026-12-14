@@ -68,6 +68,24 @@ jobs:
         run: |
           test "$(git -C candidate rev-parse HEAD)" = "$REVISION"
           python3 control/release-tools/stage_search_release.py "$REGION" candidate/release-candidate.zip "$ZIP_SHA" baseline/otomeguri_kumamoto_20261214_review_only.zip '10f1fa8b669f6731b633e4fa7458d6356cb97ad92aeefdb9189139b8966fa892' baseline "$RUNNER_TEMP/release"
+      - name: Record changed public paths for post-deployment verification
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, os, sys
+          from pathlib import Path
+          sys.path.insert(0,'control/release-tools')
+          from rebuild_public_delta import reconstruct
+          p=Path(os.environ['RUNNER_TEMP'])/'release'
+          m=json.loads((p/'manifest.json').read_text())
+          base=reconstruct(os.environ['REGION'],Path('baseline/otomeguri_kumamoto_20261214_review_only.zip'))
+          fixed={'index.html','robots.txt','sitemap.xml','contact/index.html'}
+          changed={n for n,d in m['files'].items() if n not in base or hashlib.sha256(base[n]).hexdigest()!=d}
+          names=sorted(fixed | (changed-{'_headers','404.html'}))
+          assert all(n in m['files'] for n in names)
+          (p/'live-check-paths.json').write_text(json.dumps(names)+'\n')
+          print('Live verification paths:',len(names))
+          print('Changed paths:',', '.join(sorted(changed)))
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -154,18 +172,29 @@ jobs:
           assert d.get('success') is True and project.get('name')==p and project.get('source') is None and project.get('production_branch')=='main'
           prior=(project.get('canonical_deployment') or {}).get('id')
           assert prior,'Previous production deployment must exist'
+          req=Request(f'https://api.cloudflare.com/client/v4/accounts/{a}/pages/projects/{p}/deployments/{prior}',headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN']})
+          with urlopen(req,timeout=30) as r: old=json.load(r)
+          d=old.get('result') or {}
+          assert old.get('success') is True and d.get('id')==prior and d.get('environment')=='production' and (d.get('latest_stage') or {}).get('status')=='success','Previous successful production deployment must be available'
           print('Previous production deployment ID:',prior)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('Previous successful production deployment (rollback target): '+prior+'\n')
           PY
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/cf-tools/node_modules/.bin/wrangler" pages deploy "$RUNNER_TEMP/release/site" --project-name "$PROJECT" --branch main --commit-hash "$REVISION"
-      - name: Verify live homepage, sitemap, robots and contact policy
+      - name: Verify live key pages and changed files
         run: |
           python3 - <<'PY'
           import json,hashlib,os,time
           from pathlib import Path
           from urllib.request import Request,urlopen
           m=json.loads((Path(os.environ['RUNNER_TEMP'])/'release/manifest.json').read_text())
-          for name,path in [('index.html','/'),('robots.txt','/robots.txt'),('sitemap.xml','/sitemap.xml'),('contact/index.html','/contact/')]:
+          from urllib.parse import quote
+          names=json.loads((Path(os.environ['RUNNER_TEMP'])/'release/live-check-paths.json').read_text())
+          assert {'index.html','robots.txt','sitemap.xml','contact/index.html'}<=set(names)
+          for name in names:
+              assert name in m['files']
+              path='/'+quote(name[:-10] if name.endswith('index.html') else name,safe='/')
               for i in range(6):
                   try:
                       req=Request(m['origin']+path,headers={'User-Agent':'otomeguri-release-verification/1.0','Accept-Encoding':'identity'})
