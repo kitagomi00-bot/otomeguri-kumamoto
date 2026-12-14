@@ -1,0 +1,37 @@
+name: Diagnose live contact and DNS (read only)
+on:
+  push:
+    branches: ['review/20261214']
+    paths: ['.github/workflows/diagnose-live-contact-20261214.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/review/20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare public contact responses without submitting data
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, re, hashlib
+          for region in ('kumamoto','kitakyushu'):
+              for host in (region+'.otomeguri-kaitori.com','otomeguri-'+region+'.pages.dev'):
+                  for path in ('/contact/','/contact/index.html'):
+                      for ua in ('Python-urllib/3.12','otomeguri-release-verification/1.0'):
+                          try:
+                              req=urllib.request.Request('https://'+host+path,headers={'User-Agent':ua,'Accept-Encoding':'identity'})
+                              with urllib.request.urlopen(req,timeout=15) as r:
+                                  body=r.read()
+                                  print(host,path,ua,r.status,'final',r.geturl(),'sha256',hashlib.sha256(body).hexdigest(),'noindex',bool(re.search(rb'<meta[^>]*name=["\x27]robots["\x27][^>]*content=["\x27][^"\x27]*noindex',body,re.I)))
+                          except urllib.error.HTTPError as e:
+                              print(host,path,ua,e.code,'server',e.headers.get('Server'),'cf-mitigated',e.headers.get('cf-mitigated'),'cf-ray-present',bool(e.headers.get('cf-ray')))
+                          except Exception as e: print(host,path,ua,type(e).__name__,str(e))
+          PY
+      - name: Check whether Google verification TXT is visible (no token output)
+        run: |
+          for server in ns1.xdomain.ne.jp 1.1.1.1 8.8.8.8; do
+            printf '%s: ' "$server"
+            dig +time=3 +tries=1 +short TXT otomeguri-kaitori.com @"$server" | grep -q 'google-site-verification=' && echo 'verification TXT visible' || echo 'not detected'
+          done
