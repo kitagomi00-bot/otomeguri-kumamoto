@@ -43,5 +43,25 @@ jobs:
           if q.get('production_branch')!='main': raise SystemExit('Production branch is not main')
           if not (q.get('canonical_deployment') or {}).get('id'): raise SystemExit('Existing production deployment not confirmed')
           print('Direct Upload, main production branch, and existing deployment: PASS')
+          import hashlib
+          from urllib.parse import urlsplit
+          prior=(q.get('canonical_deployment') or {}).get('id')
+          if prior!='13b12067-d6aa-4509-9427-325b9559ddb4': raise SystemExit('Current production is not the retained pre-update deployment; stop')
+          req=Request('https://api.cloudflare.com/client/v4/accounts/'+a+'/pages/projects/'+p+'/deployments/'+prior,headers={'Authorization':'Bearer '+token},method='GET')
+          with build_opener(NoRedirect()).open(req,timeout=25) as r: d=json.load(r)
+          old=d.get('result') or {}
+          if not (d.get('success') is True and old.get('id')==prior and old.get('environment')=='production' and (old.get('latest_stage') or {}).get('status')=='success'):
+              raise SystemExit('Successful production rollback target not confirmed')
+          u=old.get('url',''); parts=urlsplit(u)
+          if not (parts.scheme=='https' and parts.hostname and parts.hostname.endswith('.'+p+'.pages.dev') and not parts.username and not parts.password and not parts.query and not parts.fragment):
+              raise SystemExit('Unexpected immutable deployment URL')
+          path='/instruments/pa-speakers/'
+          for origin in ['https://kumamoto.otomeguri-kaitori.com',u.rstrip('/')]:
+              req=Request(origin+path,headers={'Accept-Encoding':'identity'},method='GET')
+              with build_opener(NoRedirect()).open(req,timeout=25) as r:
+                  if r.status!=200 or hashlib.sha256(r.read()).hexdigest()!='d1ae90ec061d360a926a46b4b0b2f1d46d9fd1c3d6c09d1511426722cddaac6e':
+                      raise SystemExit('Retained PA speaker bytes mismatch')
+          print('Previous successful production rollback target:',prior)
+          print('Live and retained deployment PA speaker bytes: PASS')
           print('No deployment, build, DNS change or write request performed.')
           PY
