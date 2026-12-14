@@ -1,5 +1,13 @@
 name: Search release - check then optionally deploy approved ZIP
 on:
+  workflow_call:
+    inputs:
+      candidate_revision:
+        required: true
+        type: string
+      candidate_sha256:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       candidate_revision:
@@ -83,7 +91,7 @@ jobs:
           if-no-files-found: error
   deploy:
     needs: check
-    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main' && inputs.deploy_production == true
+    if: success() && needs.check.result == 'success' && github.event_name == 'workflow_dispatch' && github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main' && inputs.deploy_production == true
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -97,6 +105,21 @@ jobs:
         with:
           name: checked-search-release
           path: ${{ runner.temp }}/release
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require exact approved preview request
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=json.loads(Path('control/preview-request.json').read_text())
+          assert p['region']==os.environ['REGION'] and p['approve_preview'] is True
+          assert p['revision']==os.environ['REVISION'] and p['zip_sha256']==os.environ['ZIP_SHA']
+          assert p['approval_ref'].strip()
+          PY
       - name: Recheck the passed artifact bytes
         run: |
           python3 - <<'PY'
