@@ -2,7 +2,7 @@ name: Review latest regional ZIP - no deployment
 on:
   push:
     branches: ['review/20261214']
-    paths: ['otomeguri_kumamoto_20261214_review_only.zip', '.github/workflows/review-regional-20261214.yml']
+    paths: ['otomeguri_kumamoto_20261214_review_only.zip', '.github/workflows/review-regional-20261214.yml', 'release-tools/review_public_site.mjs', 'release-tools/stage_public_site.py']
   workflow_dispatch:
 permissions:
   contents: read
