@@ -32,7 +32,21 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
       for(const cell of cells){
        const card=cell.querySelector('.buyback-category'),credit=cell.querySelector('.licensed-photo-credit');
        if(card&&r(card).bottom>r(cell).bottom+2)p.push('card outside cell');
-       if(card&&shown(credit)&&(r(card).bottom>r(credit).top+1||r(credit).bottom>r(cell).bottom+2))p.push('photo credit overlaps card or next row');
+       // Closed native details may report nonzero descendant geometry even when not rendered.
+       // Check the visible summary, then exercise and measure the expanded credit.
+       const details=credit?.closest('details');
+       if(details&&card){
+        const summary=details.querySelector('summary');
+        if(!shown(summary)||r(summary).top<r(card).bottom-1||r(summary).bottom>r(cell).bottom+2)p.push('photo credit summary overlaps card or next row');
+        const wasOpen=details.open;
+        try{
+         if(!wasOpen)summary.click();
+         if(!details.open||!shown(credit))p.push('photo credit cannot be opened');
+         else if(r(card).bottom>r(credit).top+1||r(credit).bottom>r(cell).bottom+2||r(credit).top<r(summary).bottom-1)p.push('expanded photo credit overlaps card or next row');
+         if(shown(credit)&&(r(credit).left<r(cell).left-2||r(credit).right>r(cell).right+2))p.push('expanded photo credit outside cell');
+        }finally{if(details.open!==wasOpen)summary.click();}
+        if(details.open!==wasOpen)p.push('photo credit cannot restore initial state');
+       }else if(card&&shown(credit)&&(r(card).bottom>r(credit).top+1||r(credit).bottom>r(cell).bottom+2))p.push('photo credit overlaps card or next row');
       }
       const cta=grid.parentElement.querySelector('.buyback-all-items-cta');
       if(shown(cta)&&cells.some(cell=>r(cell).bottom>r(cta).top+1))p.push('CTA overlaps cards');
