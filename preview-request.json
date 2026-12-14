@@ -1,0 +1,7 @@
+{
+  "region": "kumamoto",
+  "revision": "07351fcb7384e84374c900debd9e3006fd420eae",
+  "zip_sha256": "1a88c8371eae53643c8899efdb8fd419b46535f4c22ee7475e8c81b0e135f6aa",
+  "approve_preview": true,
+  "approval_ref": "2026-12-14 owner requests preview automation; existing already-public unchanged content only; no production deployment"
+}
