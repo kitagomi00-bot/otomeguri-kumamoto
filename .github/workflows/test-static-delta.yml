@@ -38,12 +38,18 @@ jobs:
           before=original[old]
           assert before.count(b'</main>')==1
           after=before.replace(b'</main>',(fixture/'paragraph.html').read_bytes()+b'</main>',1)
-          css_old=next(n for n in sorted(original) if n.startswith('_astro/') and n.endswith('.css'))
-          js_old=next(n for n in sorted(original) if n.startswith('_astro/') and n.endswith(('.js','.mjs')))
+          css_old=next((n for n in sorted(original) if n.startswith('_astro/') and n.endswith('.css')),None)
+          js_old=next((n for n in sorted(original) if n.startswith('_astro/') and n.endswith(('.js','.mjs'))),None)
           css_name='_astro/transfer-fixture.css'
           js_name='_astro/transfer-fixture.js'
           page=(fixture/'page.html').read_bytes().replace(b'</head>',b'<link rel="stylesheet" href="/_astro/transfer-fixture.css"><script type="module" src="/_astro/transfer-fixture.js"></script></head>')
-          changes={old:after,'guides/transfer-fixture/index.html':page,'images/transfer-fixture.png':image,css_name:(fixture/'sample.css').read_bytes(),js_name:(fixture/'sample.js').read_bytes(),css_old:original[css_old]+b'\n/* transport fixture */\n',js_old:original[js_old]+b'\n/* transport fixture */\n'}
+          changes={old:after,'guides/transfer-fixture/index.html':page,'images/transfer-fixture.png':image,css_name:(fixture/'sample.css').read_bytes(),js_name:(fixture/'sample.js').read_bytes()}
+          for existing in (css_old,js_old):
+              if existing:changes[existing]=original[existing]+b'\n/* transport fixture */\n'
+          print('Existing compiled CSS:',bool(css_old),'existing compiled JS:',bool(js_old))
+          # HTML changes may also carry inline styles/scripts. This isolated fixture
+          # intentionally changes them without deploying anything.
+          changes[old]=changes[old].replace(b'</main>',b'<script>document.documentElement.dataset.inlineTransferFixture="yes";</script></main>',1)
           root=Path(os.environ['RUNNER_TEMP'])/'delta-fixture';root.mkdir()
           entries=[]
           for name,value in changes.items():
@@ -55,7 +61,7 @@ jobs:
           m={'region':region,'baseline_manifest_sha256':delta.BASE[region][1],'approval_ref':'TEST ONLY - never deploy','updates':entries}
           raw=json.dumps(m,sort_keys=True).encode()
           (root/'release-delta.json').write_bytes(raw)
-          data=dict(original);assert delta.apply_delta(data,region,root,delta.sha(raw))==7
+          data=dict(original);assert delta.apply_delta(data,region,root,delta.sha(raw))==len(changes)
           assert set(original)<=data.keys() and len(data)==506
           assert {n for n in data if original.get(n)!=data[n]}==set(changes)|{'sitemap.xml'}
           assert b'/guides/transfer-fixture/' in data['sitemap.xml']
@@ -77,7 +83,7 @@ jobs:
           except SystemExit:pass
           else:raise AssertionError('Unreviewed code accepted')
           (root/'release-delta.json').write_bytes(raw)
-          print('CSS/JS addition and replacement, missing review rejection PASS')
+          print('CSS/JS transfer, available asset replacement and missing review rejection PASS')
           (root/'manifest-sha.txt').write_text(delta.sha(raw))
           print('Transferred real binary PNG and HTML fixture; exact changed paths and negative checks PASS')
           PY
