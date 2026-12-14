@@ -1,0 +1,47 @@
+name: Cloudflare connection check (read only)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-cloudflare-connection.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  connection:
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check credentials and existing project using GET only
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
+          from urllib.error import HTTPError
+          a=os.environ.get('CLOUDFLARE_ACCOUNT_ID','')
+          token=os.environ.get('CLOUDFLARE_API_TOKEN','')
+          if not re.fullmatch('[a-fA-F0-9]{32}',a):
+              raise SystemExit('Missing or invalid account ID')
+          if not token or token=='CLOUDFLARE_API_TOKEN':
+              raise SystemExit('Missing or invalid token')
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          p='otomeguri-kumamoto'
+          req=Request('https://api.cloudflare.com/client/v4/accounts/'+a+'/pages/projects/'+p,headers={'Authorization':'Bearer '+token},method='GET')
+          try:
+              with build_opener(NoRedirect()).open(req,timeout=25) as r: d=json.load(r)
+          except HTTPError as e:
+              raise SystemExit('Cloudflare HTTP '+str(e.code)) from None
+          except Exception:
+              raise SystemExit('Cloudflare connection failed') from None
+          q=d.get('result') or {}
+          if d.get('success') is not True or q.get('name')!=p: raise SystemExit('Expected project not confirmed')
+          print('Cloudflare authentication and project lookup: PASS')
+          if q.get('source') is not None: raise SystemExit('Project is Git-integrated, not Direct Upload')
+          if q.get('production_branch')!='main': raise SystemExit('Production branch is not main')
+          if not (q.get('canonical_deployment') or {}).get('id'): raise SystemExit('Existing production deployment not confirmed')
+          print('Direct Upload, main production branch, and existing deployment: PASS')
+          print('No deployment, build, DNS change or write request performed.')
+          PY
