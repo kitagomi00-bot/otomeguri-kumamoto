@@ -56,12 +56,22 @@ jobs:
           if not (parts.scheme=='https' and parts.hostname and parts.hostname.endswith('.'+p+'.pages.dev') and not parts.username and not parts.password and not parts.query and not parts.fragment):
               raise SystemExit('Unexpected immutable deployment URL')
           path='/instruments/pa-speakers/'
-          for origin in ['https://kumamoto.otomeguri-kaitori.com',u.rstrip('/')]:
-              req=Request(origin+path,headers={'Accept-Encoding':'identity'},method='GET')
-              with build_opener(NoRedirect()).open(req,timeout=25) as r:
-                  if r.status!=200 or hashlib.sha256(r.read()).hexdigest()!='d1ae90ec061d360a926a46b4b0b2f1d46d9fd1c3d6c09d1511426722cddaac6e':
-                      raise SystemExit('Retained PA speaker bytes mismatch')
-          print('Previous successful production rollback target:',prior)
+          print('Previous successful production rollback target:',prior,flush=True)
+          failures=[]
+          for label,origin in [('live','https://kumamoto.otomeguri-kaitori.com'),('retained',u.rstrip('/'))]:
+              req=Request(origin+path,headers={'User-Agent':'otomeguri-release-verification/1.0','Accept-Encoding':'identity'},method='GET')
+              try:
+                  with build_opener(NoRedirect()).open(req,timeout=25) as r:
+                      if r.status!=200 or hashlib.sha256(r.read()).hexdigest()!='d1ae90ec061d360a926a46b4b0b2f1d46d9fd1c3d6c09d1511426722cddaac6e':
+                          raise ValueError('Retained PA speaker bytes mismatch')
+                  print(label,'PA speaker bytes: PASS',flush=True)
+              except HTTPError as e:
+                  print(label,'HTTP',e.code,flush=True)
+                  failures.append(label)
+              except Exception as e:
+                  print(label,type(e).__name__,flush=True)
+                  failures.append(label)
+          if failures: raise SystemExit('PA speaker verification failed: '+', '.join(failures))
           print('Live and retained deployment PA speaker bytes: PASS')
           print('No deployment, build, DNS change or write request performed.')
           PY
