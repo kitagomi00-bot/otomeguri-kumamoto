@@ -1,4 +1,4 @@
-"""Reconstruct approved public static baseline plus an explicitly approved static HTML and image delta.
+"""Reconstruct approved public static baseline plus an explicitly approved static HTML, image and compiled asset delta.
 No private checkout, external requests, secrets, build or deployment.
 """
 import argparse,hashlib,json,re,stat,zipfile,xml.etree.ElementTree as ET
@@ -69,7 +69,8 @@ def apply_delta(data,region,candidate,approved):
   html=(n=='index.html' or (len(q.parts)>1 and q.parts[0] in PAGE_ROOTS and n.endswith('/index.html')))
   image=len(q.parts)>1 and q.parts[0]=='images' and q.suffix.lower() in IMAGE_EXT
   credit=n==CREDIT
-  need(html or image or credit,'Unapproved delta path '+n)
+  compiled=len(q.parts)>1 and q.parts[0]=='_astro' and q.suffix.lower() in {'.css','.js','.mjs'}
+  need(html or image or credit or compiled,'Unapproved delta path '+n)
   need(re.fullmatch('[a-f0-9]{64}',u['new_sha256'] or ''),'Invalid new hash')
   if n in data:
    need(u['old_sha256']==sha(data[n]),'Old bytes changed '+n)
@@ -85,6 +86,8 @@ def apply_delta(data,region,candidate,approved):
    images+=1
   else:
    b.decode('utf-8');need(len(b)<2_000_000,'Text too large')
+   if compiled:
+    need(isinstance(u.get('rights_ref'),str) and u['rights_ref'].strip(),'Compiled asset review reference required')
    if credit:
     need(b.startswith(data[n]),'Existing attribution must be retained')
   seen.add(n);data[n]=b

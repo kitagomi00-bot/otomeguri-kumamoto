@@ -21,7 +21,7 @@ jobs:
           path: baseline
           ref: 'a26647f9fc713b9dff9a4817eedf0d3ca208ffd0'
           persist-credentials: false
-      - name: Exercise actual text and binary transfer, new route and sitemap without deployment
+      - name: Exercise actual text and binary transfer, new route, CSS, JavaScript and sitemap without deployment
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -38,19 +38,25 @@ jobs:
           before=original[old]
           assert before.count(b'</main>')==1
           after=before.replace(b'</main>',(fixture/'paragraph.html').read_bytes()+b'</main>',1)
-          changes={old:after,'guides/transfer-fixture/index.html':(fixture/'page.html').read_bytes(),'images/transfer-fixture.png':image}
+          css_old=next(n for n in sorted(original) if n.startswith('_astro/') and n.endswith('.css'))
+          js_old=next(n for n in sorted(original) if n.startswith('_astro/') and n.endswith(('.js','.mjs')))
+          css_name='_astro/transfer-fixture.css'
+          js_name='_astro/transfer-fixture.js'
+          page=(fixture/'page.html').read_bytes().replace(b'</head>',b'<link rel="stylesheet" href="/_astro/transfer-fixture.css"><script type="module" src="/_astro/transfer-fixture.js"></script></head>')
+          changes={old:after,'guides/transfer-fixture/index.html':page,'images/transfer-fixture.png':image,css_name:(fixture/'sample.css').read_bytes(),js_name:(fixture/'sample.js').read_bytes(),css_old:original[css_old]+b'\n/* transport fixture */\n',js_old:original[js_old]+b'\n/* transport fixture */\n'}
           root=Path(os.environ['RUNNER_TEMP'])/'delta-fixture';root.mkdir()
           entries=[]
           for name,value in changes.items():
               target=root/'release-delta'/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(value)
               e={'path':name,'old_sha256':delta.sha(original[name]) if name in original else None,'new_sha256':delta.sha(value)}
               if name.endswith('.png'):e['rights_ref']='Original synthetic color sample; test-only'
+              if name.startswith('_astro/'):e['rights_ref']='Synthetic compiled-asset fixture; test-only'
               entries.append(e)
           m={'region':region,'baseline_manifest_sha256':delta.BASE[region][1],'approval_ref':'TEST ONLY - never deploy','updates':entries}
           raw=json.dumps(m,sort_keys=True).encode()
           (root/'release-delta.json').write_bytes(raw)
-          data=dict(original);assert delta.apply_delta(data,region,root,delta.sha(raw))==3
-          assert set(original)<=data.keys() and len(data)==504
+          data=dict(original);assert delta.apply_delta(data,region,root,delta.sha(raw))==7
+          assert set(original)<=data.keys() and len(data)==506
           assert {n for n in data if original.get(n)!=data[n]}==set(changes)|{'sitemap.xml'}
           assert b'/guides/transfer-fixture/' in data['sitemap.xml']
           # Reject a bad hash and an unexpected payload; no production credentials are available.
@@ -62,6 +68,16 @@ jobs:
           except SystemExit:pass
           else:raise AssertionError('Unlisted payload accepted')
           stray.unlink()
+          # CSS/JS with no reviewed reference must fail before any artifact can be accepted.
+          bad=json.loads(raw)
+          next(e for e in bad['updates'] if e['path']==js_name).pop('rights_ref')
+          bad_raw=json.dumps(bad,sort_keys=True).encode()
+          (root/'release-delta.json').write_bytes(bad_raw)
+          try:delta.apply_delta(dict(original),region,root,delta.sha(bad_raw))
+          except SystemExit:pass
+          else:raise AssertionError('Unreviewed code accepted')
+          (root/'release-delta.json').write_bytes(raw)
+          print('CSS/JS addition and replacement, missing review rejection PASS')
           (root/'manifest-sha.txt').write_text(delta.sha(raw))
           print('Transferred real binary PNG and HTML fixture; exact changed paths and negative checks PASS')
           PY
