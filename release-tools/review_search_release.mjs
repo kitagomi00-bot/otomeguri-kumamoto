@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url';
 const {chromium,webkit}=await import(pathToFileURL(process.env.REVIEW_PLAYWRIGHT_MODULE).href);
 const origin=new URL(process.env.REVIEW_ORIGIN).origin;
 assert(/^https:\/\/(?:[a-z0-9-]+\.)?([a-z0-9-]+\.pages\.dev|otomeguri-kaitori\.com)$/.test(origin)||/^http:\/\/127\.0\.0\.1:\d+$/.test(origin),'Unexpected origin');
-const pages=['/','/instruments/','/instruments/guitar/','/instruments/electronic-drums/','/instruments/cymbals/','/manufacturers/','/model-search/','/faq/','/contact/'];
+const pages=['/','/instruments/','/instruments/guitar/','/instruments/electronic-drums/','/instruments/cymbals/','/instruments/pa-speakers/','/manufacturers/','/model-search/','/faq/','/contact/'];
 let count=0;const failures=[];
 for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
  const browser=await engine.launch({headless:true});

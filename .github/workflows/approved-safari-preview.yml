@@ -159,7 +159,7 @@ jobs:
           p=Path(os.environ['RUNNER_TEMP'])/'preview'
           m=json.loads((p/'manifest.json').read_text())
           origin='https://editorial-preview.otomeguri-kumamoto.pages.dev'
-          for name,path in [('index.html','/'),('robots.txt','/robots.txt'),('contact/index.html','/contact/'),('instruments/index.html','/instruments/')]:
+          for name,path in [('index.html','/'),('robots.txt','/robots.txt'),('contact/index.html','/contact/'),('instruments/index.html','/instruments/'),('instruments/pa-speakers/index.html','/instruments/pa-speakers/')]:
               for i in range(6):
                   try:
                       req=Request(origin+path,headers={'User-Agent':'otomeguri-release-verification/1.0','Accept-Encoding':'identity'})
