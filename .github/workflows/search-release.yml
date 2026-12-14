@@ -1,0 +1,150 @@
+name: Search release - check then optionally deploy approved ZIP
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_revision:
+        description: 'Exact 40-character commit containing release-candidate.zip'
+        required: true
+        type: string
+      candidate_sha256:
+        description: 'Exact approved search ZIP SHA256'
+        required: true
+        type: string
+      deploy_production:
+        description: 'I separately approve production deployment of this exact candidate'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: search-release-kumamoto
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      REGION: kumamoto
+      REVISION: ${{ inputs.candidate_revision }}
+      ZIP_SHA: ${{ inputs.candidate_sha256 }}
+    steps:
+      - name: Validate exact inputs
+        run: |
+          [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$ZIP_SHA" =~ ^[a-f0-9]{64}$ ]]
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: ${{ inputs.candidate_revision }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: baseline
+          ref: 'a26647f9fc713b9dff9a4817eedf0d3ca208ffd0'
+          persist-credentials: false
+      - name: Check exact ZIP, SEO, prior pages and internal links
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$REVISION"
+          python3 control/release-tools/stage_search_release.py "$REGION" candidate/release-candidate.zip "$ZIP_SHA" baseline/otomeguri_kumamoto_20261214_review_only.zip '10f1fa8b669f6731b633e4fa7458d6356cb97ad92aeefdb9189139b8966fa892' baseline "$RUNNER_TEMP/release"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install browser tools (public standard runner)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/review-tools" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/review-tools/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Review exact search output in browsers
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/release/site" > "$RUNNER_TEMP/server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi; sleep 1; done
+          REVIEW_ORIGIN=http://127.0.0.1:8765 REVIEW_PLAYWRIGHT_MODULE="$RUNNER_TEMP/review-tools/node_modules/playwright/index.mjs" node control/release-tools/review_search_release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-search-release
+          path: ${{ runner.temp }}/release/
+          retention-days: 7
+          if-no-files-found: error
+  deploy:
+    needs: check
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main' && inputs.deploy_production == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PROJECT: otomeguri-kumamoto
+      REGION: kumamoto
+      ZIP_SHA: ${{ inputs.candidate_sha256 }}
+      REVISION: ${{ inputs.candidate_revision }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: checked-search-release
+          path: ${{ runner.temp }}/release
+      - name: Recheck the passed artifact bytes
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'release'
+          m=json.loads((p/'manifest.json').read_text());site=p/'site'
+          assert m['region']==os.environ['REGION'] and m['zip_sha256']==os.environ['ZIP_SHA']
+          assert {f.relative_to(site).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in site.rglob('*') if f.is_file()}==m['files']
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install Wrangler without credentials
+        run: npm install --prefix "$RUNNER_TEMP/cf-tools" --no-save --no-package-lock --no-audit --no-fund wrangler@4.172.0
+      - name: Confirm existing Direct Upload project, then deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CI: 'true'
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]
+          python3 - <<'PY'
+          import json,os
+          from urllib.request import Request,urlopen
+          a=os.environ['CLOUDFLARE_ACCOUNT_ID'];p=os.environ['PROJECT']
+          req=Request(f'https://api.cloudflare.com/client/v4/accounts/{a}/pages/projects/{p}',headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN']})
+          with urlopen(req,timeout=30) as r: d=json.load(r)
+          project=d.get('result') or {}
+          assert d.get('success') is True and project.get('name')==p and project.get('source') is None and project.get('production_branch')=='main'
+          prior=(project.get('canonical_deployment') or {}).get('id')
+          assert prior,'Previous production deployment must exist'
+          print('Previous production deployment ID:',prior)
+          PY
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/cf-tools/node_modules/.bin/wrangler" pages deploy "$RUNNER_TEMP/release/site" --project-name "$PROJECT" --branch main --commit-hash "$REVISION"
+      - name: Verify live homepage, sitemap, robots and contact policy
+        run: |
+          python3 - <<'PY'
+          import json,hashlib,os,time
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          m=json.loads((Path(os.environ['RUNNER_TEMP'])/'release/manifest.json').read_text())
+          for name,path in [('index.html','/'),('robots.txt','/robots.txt'),('sitemap.xml','/sitemap.xml'),('contact/index.html','/contact/')]:
+              for i in range(6):
+                  try:
+                      req=Request(m['origin']+path,headers={'User-Agent':'otomeguri-release-verification/1.0','Accept-Encoding':'identity'})
+                      with urlopen(req,timeout=25) as r:
+                          assert r.status==200 and r.geturl()==m['origin']+path
+                          assert hashlib.sha256(r.read()).hexdigest()==m['files'][name]
+                          if name!='contact/index.html': assert 'noindex' not in r.headers.get('X-Robots-Tag','').lower()
+                      break
+                  except Exception:
+                      if i==5: raise
+                      time.sleep(10)
+              print(path,'PASS')
+          PY
