@@ -1,0 +1,44 @@
+name: Verify live search settings (read only, no deploy)
+on:
+  push:
+    branches: ['review/20261214']
+    paths: ['.github/workflows/verify-live-search-20261214.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/review/20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check both public origins and exact search files
+        run: |
+          python3 - <<'PY'
+          import urllib.request, hashlib, xml.etree.ElementTree as ET, re, sys
+          expected = {"kumamoto":["579ed06bd5cfe9e5e8526d4970a17a85cdd7860293d5bcde43a28e2eed848b90","5067453d60fe060391170a11592260d78686062aeaf16ad9cc306747bd5d94e6","6dc39d6771d919813653de4d1fe5e17142fa162692d52bf9b9045fae055ba0d6"],"kitakyushu":["45b6351338dca42c902c9571d5dc451b9d3d31e338ccc06768ef8b3495f56e49","b782be3cb219204961b2a5b682f7c7d85ae152b0635a5da57b996435cc3e1511","20086cbbba825116f38338b9b5458121a81bbbc22a651562d3bd3e0166d33adb"]}
+          failures=[]
+          for region, hashes in expected.items():
+              origin=f'https://{region}.otomeguri-kaitori.com'
+              for path, digest in zip(['/', '/robots.txt', '/sitemap.xml'],hashes):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(origin+path,headers={'User-Agent':'otomeguri-release-verification/1.0','Accept-Encoding':'identity'}),timeout=25) as response:
+                          body=response.read()
+                          assert response.status==200 and response.geturl()==origin+path
+                          assert 'noindex' not in response.headers.get('X-Robots-Tag','').lower()
+                          assert hashlib.sha256(body).hexdigest()==digest, 'Response differs from approved search ZIP'
+                          if path=='/sitemap.xml':
+                              urls=ET.fromstring(body).findall('{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc')
+                              assert len(urls)==291 and all(u.text.startswith(origin+'/') for u in urls)
+                          print(region,path,'PASS')
+                  except Exception as exc:
+                      failures.append((region,path,str(exc)))
+              try:
+                  with urllib.request.urlopen(origin+'/contact/',timeout=25) as response:
+                      assert re.search(r'<meta[^>]*name=["\x27]robots["\x27][^>]*content=["\x27][^"\x27]*noindex',response.read().decode(),re.I), 'Contact noindex missing'
+                      print(region,'contact noindex PASS')
+              except Exception as exc:
+                  failures.append((region,'/contact/',str(exc)))
+          print('Failures:',failures)
+          sys.exit(bool(failures))
+          PY
