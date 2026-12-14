@@ -19,7 +19,7 @@ def sitemap(data,origin):
  root=ET.Element('{'+ns+'}urlset')
  for u in sorted(origin+'/'+n[:-10] for n in data if n.endswith('index.html') and n!='contact/index.html'):
   ET.SubElement(ET.SubElement(root,'{'+ns+'}url'),'{'+ns+'}loc').text=u
- return ET.tostring(root,encoding='utf-8',xml_declaration=True)
+ return ET.tostring(root,encoding='utf-8',xml_declaration=True)+b'\n'
 def reconstruct(region,baseline):
  zhash,mhash=BASE[region];need(sha(baseline.read_bytes())==zhash,'Wrong baseline ZIP')
  data={}
