@@ -1,0 +1,27 @@
+{
+  "region": "kumamoto",
+  "review_run": 49182413020,
+  "review_source_sha256": "10f1fa8b669f6731b633e4fa7458d6356cb97ad92aeefdb9189139b8966fa892",
+  "search_candidate_sha256": "15b81c7d1d4784286899557445da3967c621a6092c4057a208bc29ce7f16b4cd",
+  "search_candidate": "otomeguri_kumamoto_20261214_search.zip",
+  "origin": "https://kumamoto.otomeguri-kaitori.com",
+  "html_count": 293,
+  "sitemap_count": 291,
+  "exclude": [
+    "404.html",
+    "contact/index.html"
+  ],
+  "changes": [
+    "robots meta in HTML head",
+    "self canonical on 291 pages",
+    "robots.txt allow",
+    "remove global X-Robots-Tag while preserving other headers",
+    "sitemap.xml"
+  ],
+  "html_body_and_existing_assets_byte_identical": true,
+  "static_zip_checks": "passed locally",
+  "search_candidate_browser_review": "not run",
+  "deployment": "pending",
+  "indexing": "unverified",
+  "contact受付": "not enabled"
+}
