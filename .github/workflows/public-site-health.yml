@@ -1,0 +1,31 @@
+name: Public site health monitor (both regions, no deployment)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/public-site-health.yml','monitoring/public_health.py']
+  schedule:
+    - cron: '23 20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-site-health
+  cancel-in-progress: false
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read public sites (no authentication)
+        run: python3 monitoring/public_health.py
+      - name: Retain technical results only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-health
+          path: measurement-output/health.json
+          retention-days: 7
+          if-no-files-found: error
