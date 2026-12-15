@@ -3,23 +3,27 @@ on:
   workflow_call:
     inputs:
       candidate_revision:
-        required: true
+        required: false
         type: string
+        default: ''
       candidate_sha256:
-        required: true
+        required: false
         type: string
+        default: ''
   workflow_dispatch:
     inputs:
       candidate_revision:
-        description: 'Exact 40-character commit containing release-candidate.zip'
-        required: true
+        description: 'Normally leave blank: use the exact preview request (both fields or neither)'
+        required: false
         type: string
+        default: ''
       candidate_sha256:
-        description: 'Exact approved search ZIP SHA256'
-        required: true
+        description: 'Normally leave blank: use the exact preview request'
+        required: false
         type: string
+        default: ''
       deploy_production:
-        description: 'I separately approve production deployment of this exact candidate'
+        description: 'I approve production deployment of the reviewed preview candidate'
         type: boolean
         default: false
 permissions:
@@ -32,24 +36,47 @@ jobs:
     if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      revision: ${{ steps.resolve.outputs.revision }}
+      zip_sha256: ${{ steps.resolve.outputs.zip_sha256 }}
     env:
       REGION: kumamoto
-      REVISION: ${{ inputs.candidate_revision }}
-      ZIP_SHA: ${{ inputs.candidate_sha256 }}
     steps:
-      - name: Validate exact inputs
-        run: |
-          [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]]
-          [[ "$ZIP_SHA" =~ ^[a-f0-9]{64}$ ]]
       - uses: actions/checkout@v4
         with:
           path: control
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Resolve pinned preview candidate or exact explicit inputs
+        id: resolve
+        env:
+          REQUESTED_REVISION: ${{ inputs.candidate_revision }}
+          REQUESTED_SHA: ${{ inputs.candidate_sha256 }}
+          PRODUCTION: ${{ inputs.deploy_production == true && github.event_name == 'workflow_dispatch' }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          revision=os.environ['REQUESTED_REVISION']
+          digest=os.environ['REQUESTED_SHA']
+          if bool(revision)!=bool(digest): raise SystemExit('Enter both exact fields or leave both blank')
+          if not revision or os.environ['PRODUCTION']=='true':
+              p=json.loads(Path('control/preview-request.json').read_text())
+              assert p['region']==os.environ['REGION'] and p['approve_preview'] is True and p['approval_ref'].strip()
+              if revision:
+                  assert revision==p['revision'] and digest==p['zip_sha256'],'Inputs differ from reviewed preview request'
+              else:
+                  revision,digest=p['revision'],p['zip_sha256']
+          assert re.fullmatch('[a-f0-9]{40}',revision) and re.fullmatch('[a-f0-9]{64}',digest)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write(f'revision={revision}\nzip_sha256={digest}\n')
+          with open(os.environ['GITHUB_ENV'],'a') as f: f.write(f'REVISION={revision}\nZIP_SHA={digest}\n')
+          print('Resolved candidate:',revision,digest)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(f'Pinned candidate: {revision}\n\nZIP SHA256: {digest}\n')
+          PY
       - uses: actions/checkout@v4
         with:
           path: candidate
-          ref: ${{ inputs.candidate_revision }}
+          ref: ${{ steps.resolve.outputs.revision }}
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -115,8 +142,8 @@ jobs:
     env:
       PROJECT: otomeguri-kumamoto
       REGION: kumamoto
-      ZIP_SHA: ${{ inputs.candidate_sha256 }}
-      REVISION: ${{ inputs.candidate_revision }}
+      ZIP_SHA: ${{ needs.check.outputs.zip_sha256 }}
+      REVISION: ${{ needs.check.outputs.revision }}
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/download-artifact@v4
