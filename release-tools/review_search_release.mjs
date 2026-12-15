@@ -1,10 +1,41 @@
 // Read-only public output review. Never submit actual customer information.
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
+import {mkdir,readFile} from 'node:fs/promises';
+import {join} from 'node:path';
 const {chromium,webkit}=await import(pathToFileURL(process.env.REVIEW_PLAYWRIGHT_MODULE).href);
 const origin=new URL(process.env.REVIEW_ORIGIN).origin;
 assert(/^https:\/\/(?:[a-z0-9-]+\.)?([a-z0-9-]+\.pages\.dev|otomeguri-kaitori\.com)$/.test(origin)||/^http:\/\/127\.0\.0\.1:\d+$/.test(origin),'Unexpected origin');
 const pages=['/','/instruments/','/instruments/guitar/','/instruments/electronic-drums/','/instruments/cymbals/','/instruments/pa-speakers/','/manufacturers/','/model-search/','/faq/','/contact/'];
+const screenshotDir=process.env.REVIEW_SCREENSHOTS;
+if(process.env.REVIEW_CHANGED_PATHS){
+ const changed=JSON.parse(await readFile(process.env.REVIEW_CHANGED_PATHS,'utf8'));
+ for(const file of changed){
+  if(file.endsWith('/index.html')){
+   const route='/'+file.slice(0,-10).split('/').map(encodeURIComponent).join('/');
+   if(!pages.includes(route))pages.push(route);
+  }
+ }
+}
+if(screenshotDir)await mkdir(screenshotDir,{recursive:true});
+const screenshots=[];
+async function capture(page,route){
+ const slug=route==='/'?'home':route.split('/').filter(Boolean).map(x=>x.replace(/[^a-zA-Z0-9_-]/g,'_')).join('__');
+ const height=await page.evaluate(()=>document.documentElement.scrollHeight);
+ const filename=slug+'-webkit-390';
+ if(height<=12000){
+  const file=filename+'-full.png';
+  await page.screenshot({path:join(screenshotDir,file),fullPage:true,animations:'disabled',timeout:20000});
+  screenshots.push({route,file,coverage:'full',height});
+ }else{
+  for(const [label,pos] of [['top',0],['middle',Math.round(height/2)],['bottom',height]]){
+   await page.evaluate(y=>window.scrollTo(0,y),pos);
+   const file=filename+'-'+label+'.png';
+   await page.screenshot({path:join(screenshotDir,file),animations:'disabled',timeout:20000});
+   screenshots.push({route,file,coverage:label,height});
+  }
+ }
+}
 let count=0;const failures=[];
 for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
  const browser=await engine.launch({headless:true});
@@ -64,6 +95,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
      return [...new Set(p)];
     });
     assert.equal(problems.length,0,problems.join('; '));assert.equal(errors.length,0,errors.join('; '));
+    if(screenshotDir&&name==='WebKit'&&width===390)await capture(page,route);
    }catch(e){failures.push(name+' '+width+' '+route+': '+String(e.message).slice(0,500))}
   }
   if(width===375){
@@ -86,5 +118,5 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
  }
  }finally{await browser.close()}
 }
-console.log(JSON.stringify({origin,checks:count,failures,realIphone:false},null,2));
+console.log(JSON.stringify({origin,checks:count,failures,screenshots,realIphone:false},null,2));
 if(failures.length)process.exitCode=1;
