@@ -8,8 +8,7 @@ permissions:
 jobs:
   check-only:
     uses: ./.github/workflows/search-release.yml
-    with:
-      candidate_revision: '8f3b30627a0c6b432a89c335f1b274552e33e573'
-      candidate_sha256: 'b1206ac144f410b614fc46694229eebc474f3b90165122e0297acad55d9f446f'
 
 # 2026-12-15: verify same PA speaker candidate and changed-path inventory; no production authorization.
+
+# 2026-12-15: no-input preview candidate resolution check only; production remains forbidden on push.
