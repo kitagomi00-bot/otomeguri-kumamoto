@@ -2,7 +2,7 @@ name: Search release browser verification (no production authorization)
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/verify-search-release.yml']
+    paths: ['.github/workflows/verify-search-release.yml', 'preview-request.json']
 permissions:
   contents: read
 jobs:
@@ -50,3 +50,5 @@ jobs:
 # 2026-12-15: no-input preview candidate resolution check only; production remains forbidden on push.
 
 # 2026-12-15: verify mobile screenshot capture on approved existing candidate, no production authorization.
+
+# 2026-12-15: validate visual comparison against exact current production with no deployment.

@@ -92,6 +92,41 @@ jobs:
           path: baseline
           ref: 'a26647f9fc713b9dff9a4817eedf0d3ca208ffd0'
           persist-credentials: false
+      - name: Pin previous production and intended visual change scope
+        id: visual-plan
+        env:
+          PRODUCTION: ${{ inputs.deploy_production == true }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          v=json.loads(Path('control/visual-review.json').read_text())
+          q=json.loads(Path('control/production-request.json').read_text())
+          assert set(v)=={'region','baseline_revision','baseline_zip_sha256','baseline_deployment_id','candidate_revision','candidate_zip_sha256','allowed_changed_routes'}
+          assert v['region']==q['region']==os.environ['REGION']
+          assert v['candidate_revision']==os.environ['REVISION'] and v['candidate_zip_sha256']==os.environ['ZIP_SHA']
+          assert re.fullmatch('[a-f0-9]{40}',v['baseline_revision']) and re.fullmatch('[a-f0-9]{64}',v['baseline_zip_sha256'])
+          assert v['baseline_deployment_id']==q['expected_prior_deployment_id']
+          if q['approve_production'] is False:
+              assert v['baseline_revision']==q['revision'] and v['baseline_zip_sha256']==q['zip_sha256']
+          assert isinstance(v['allowed_changed_routes'],list)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('prior_revision='+v['baseline_revision']+'\n')
+          with open(os.environ['GITHUB_ENV'],'a') as f:f.write('PRIOR_SHA='+v['baseline_zip_sha256']+'\n')
+          PY
+      - uses: actions/checkout@v4
+        with:
+          path: visual-prior
+          ref: ${{ steps.visual-plan.outputs.prior_revision }}
+          persist-credentials: false
+      - name: Reconstruct and verify exact previous production ZIP
+        run: |
+          set -euo pipefail
+          if [ ! -f visual-prior/release-candidate.zip ]; then
+            digest=$(sha256sum visual-prior/release-delta.json | cut -d' ' -f1)
+            python3 control/release-tools/rebuild_public_delta.py --region "$REGION" --baseline baseline/otomeguri_kumamoto_20261214_review_only.zip --candidate visual-prior --delta-sha256 "$digest" --output visual-prior/release-candidate.zip
+          fi
+          mkdir -p "$RUNNER_TEMP/visual-prior"
+          python3 control/release-tools/stage_search_release.py "$REGION" visual-prior/release-candidate.zip "$PRIOR_SHA" baseline/otomeguri_kumamoto_20261214_review_only.zip '10f1fa8b669f6731b633e4fa7458d6356cb97ad92aeefdb9189139b8966fa892' baseline "$RUNNER_TEMP/visual-prior/release"
       - name: Reconstruct text-delta candidate when no uploaded ZIP exists
         run: |
           set -euo pipefail
@@ -127,7 +162,7 @@ jobs:
           node-version: '24'
       - name: Install browser tools (public standard runner)
         run: |
-          npm install --prefix "$RUNNER_TEMP/review-tools" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/review-tools" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1 pngjs@7.0.0 pixelmatch@6.0.0
           "$RUNNER_TEMP/review-tools/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Review exact search output in browsers
         run: |
@@ -137,6 +172,23 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 20); do if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi; sleep 1; done
           REVIEW_SCREENSHOTS="$RUNNER_TEMP/review-screenshots" REVIEW_CHANGED_PATHS="$RUNNER_TEMP/release/live-check-paths.json" REVIEW_ORIGIN=http://127.0.0.1:8765 REVIEW_PLAYWRIGHT_MODULE="$RUNNER_TEMP/review-tools/node_modules/playwright/index.mjs" node control/release-tools/review_search_release.mjs
+      - name: Compare previous production and candidate mobile visuals
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/release/site" > "$RUNNER_TEMP/visual-new.log" 2>&1 &
+          newer=$!
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory "$RUNNER_TEMP/visual-prior/release/site" > "$RUNNER_TEMP/visual-old.log" 2>&1 &
+          older=$!
+          trap 'kill "$newer" "$older" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do if curl -fsS http://127.0.0.1:8765/ -o /dev/null && curl -fsS http://127.0.0.1:8766/ -o /dev/null; then break; fi; sleep 1; done
+          REVIEW_TOOLS="$RUNNER_TEMP/review-tools/node_modules" VISUAL_OUT="$RUNNER_TEMP/visual-review" VISUAL_OLD_MANIFEST="$RUNNER_TEMP/visual-prior/release/manifest.json" VISUAL_NEW_MANIFEST="$RUNNER_TEMP/release/manifest.json" VISUAL_PLAN="$PWD/control/visual-review.json" node control/release-tools/compare_mobile_visuals.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-comparison
+          path: ${{ runner.temp }}/visual-review/
+          retention-days: 7
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -189,7 +241,7 @@ jobs:
         run: |
           set -euo pipefail
           git -C control fetch --no-tags origin refs/heads/main
-          for name in production-request.json preview-request.json; do
+          for name in production-request.json preview-request.json visual-review.json; do
             git -C control show "FETCH_HEAD:$name" | cmp - "control/$name"
           done
       - name: Recheck the passed artifact bytes

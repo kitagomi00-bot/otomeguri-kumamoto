@@ -1,0 +1,9 @@
+{
+  "region": "kumamoto",
+  "baseline_revision": "8f3b30627a0c6b432a89c335f1b274552e33e573",
+  "baseline_zip_sha256": "b1206ac144f410b614fc46694229eebc474f3b90165122e0297acad55d9f446f",
+  "baseline_deployment_id": "17df9f52-7f0b-4267-af28-80e03704dd62",
+  "candidate_revision": "8f3b30627a0c6b432a89c335f1b274552e33e573",
+  "candidate_zip_sha256": "b1206ac144f410b614fc46694229eebc474f3b90165122e0297acad55d9f446f",
+  "allowed_changed_routes": []
+}
