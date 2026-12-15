@@ -6,6 +6,42 @@ on:
 permissions:
   contents: read
 jobs:
+  approval-guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          persist-credentials: false
+      - name: Verify blank input, mismatched input and closed production gate without secrets
+        env:
+          REGION: kumamoto
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess,sys,tempfile,textwrap
+          from pathlib import Path
+          text=Path('control/.github/workflows/search-release.yml').read_text()
+          chunk=text.split('      - name: Resolve pinned preview candidate or exact explicit inputs',1)[1]
+          script=textwrap.dedent(chunk.split("          python3 - <<'PY'\n",1)[1].split("\n          PY",1)[0])
+          preview=json.loads(Path('control/preview-request.json').read_text())
+          approval=json.loads(Path('control/production-request.json').read_text())
+          assert approval['approve_production'] is False
+          cases=[('', '', 'false', True), (preview['revision'], '', 'false', False),
+                 ('0'*40, preview['zip_sha256'], 'true', False), ('', '', 'true', False)]
+          for rev,digest,prod,ok in cases:
+              with tempfile.TemporaryDirectory() as td:
+                  out=Path(td)/'out'; envfile=Path(td)/'env'
+                  env={**os.environ,'REQUESTED_REVISION':rev,'REQUESTED_SHA':digest,'PRODUCTION':prod,
+                       'GITHUB_OUTPUT':str(out),'GITHUB_ENV':str(envfile),'GITHUB_STEP_SUMMARY':str(Path(td)/'summary')}
+                  result=subprocess.run([sys.executable,'-c',script],env=env,capture_output=True,text=True)
+                  assert (result.returncode==0)==ok
+                  if ok:
+                      assert out.read_text()==f"revision={preview['revision']}\nzip_sha256={preview['zip_sha256']}\n"
+                  else:
+                      assert not out.exists()
+          print('PASS: blank inputs resolve exact preview; partial, mismatched, and unapproved production inputs rejected.')
+          PY
   check-only:
     uses: ./.github/workflows/search-release.yml
 
