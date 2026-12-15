@@ -1,10 +1,5 @@
 name: Public site health monitor (both regions, no deployment)
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/public-site-health.yml','monitoring/public_health.py']
-  schedule:
-    - cron: '23 20 * * *'
   workflow_dispatch:
 permissions:
   contents: read
