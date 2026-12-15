@@ -68,6 +68,11 @@ jobs:
               else:
                   revision,digest=p['revision'],p['zip_sha256']
           assert re.fullmatch('[a-f0-9]{40}',revision) and re.fullmatch('[a-f0-9]{64}',digest)
+          if os.environ['PRODUCTION']=='true':
+              q=json.loads(Path('control/production-request.json').read_text())
+              assert q['region']==os.environ['REGION'] and q['approve_production'] is True,'Production approval not registered'
+              assert q['revision']==revision and q['zip_sha256']==digest,'Production approval is for a different candidate'
+              assert q['approval_ref'].strip() and re.fullmatch('[a-f0-9-]{36}',q['expected_prior_deployment_id'])
           with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write(f'revision={revision}\nzip_sha256={digest}\n')
           with open(os.environ['GITHUB_ENV'],'a') as f: f.write(f'REVISION={revision}\nZIP_SHA={digest}\n')
           print('Resolved candidate:',revision,digest)
@@ -164,6 +169,10 @@ jobs:
           assert p['region']==os.environ['REGION'] and p['approve_preview'] is True
           assert p['revision']==os.environ['REVISION'] and p['zip_sha256']==os.environ['ZIP_SHA']
           assert p['approval_ref'].strip()
+          q=json.loads(Path('control/production-request.json').read_text())
+          assert q['region']==os.environ['REGION'] and q['approve_production'] is True
+          assert q['revision']==os.environ['REVISION'] and q['zip_sha256']==os.environ['ZIP_SHA']
+          assert q['approval_ref'].strip()
           PY
       - name: Recheck the passed artifact bytes
         run: |
@@ -199,6 +208,9 @@ jobs:
           assert d.get('success') is True and project.get('name')==p and project.get('source') is None and project.get('production_branch')=='main'
           prior=(project.get('canonical_deployment') or {}).get('id')
           assert prior,'Previous production deployment must exist'
+          from pathlib import Path
+          q=json.loads(Path('control/production-request.json').read_text())
+          assert prior==q['expected_prior_deployment_id'],'Live deployment changed since approval; stop without deployment'
           req=Request(f'https://api.cloudflare.com/client/v4/accounts/{a}/pages/projects/{p}/deployments/{prior}',headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN']})
           with urlopen(req,timeout=30) as r: old=json.load(r)
           d=old.get('result') or {}
