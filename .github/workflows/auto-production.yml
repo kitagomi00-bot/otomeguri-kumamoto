@@ -1,0 +1,86 @@
+name: Approved production request (automatic, fail closed)
+on:
+  push:
+    branches: [main]
+    paths: ['production-request.json', '.github/workflows/auto-production.yml']
+permissions:
+  contents: read
+jobs:
+  gate:
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      approved: ${{ steps.gate.outputs.approved }}
+      installation: ${{ steps.gate.outputs.installation }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Verify single explicit approval transition without credentials
+        id: gate
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REGION: kumamoto
+          FORCED: ${{ github.event.forced }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re,subprocess,copy
+          from pathlib import Path
+          def git(*args):
+              return subprocess.check_output(['git',*args],text=True).strip()
+          def eligible(old,new,preview,paths,region):
+              fields={'region','revision','zip_sha256','approve_production','expected_prior_deployment_id','approval_ref'}
+              return (paths==['production-request.json'] and set(old)==set(new)==fields
+                  and old['region']==new['region']==preview.get('region')==region
+                  and old['approve_production'] is False and new['approve_production'] is True
+                  and preview.get('approve_preview') is True
+                  and new['revision']==preview.get('revision') and new['zip_sha256']==preview.get('zip_sha256')
+                  and bool(re.fullmatch('[a-f0-9]{40}',new['revision']))
+                  and bool(re.fullmatch('[a-f0-9]{64}',new['zip_sha256']))
+                  and bool(re.fullmatch('[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}',new['expected_prior_deployment_id']))
+                  and new['expected_prior_deployment_id']==old['expected_prior_deployment_id']
+                  and isinstance(new['approval_ref'],str) and bool(new['approval_ref'].strip())
+                  and isinstance(preview.get('approval_ref'),str) and bool(preview['approval_ref'].strip())
+                  and new['zip_sha256']!=old['zip_sha256'])
+          region=os.environ['REGION']
+          old={'region':region,'revision':'a'*40,'zip_sha256':'a'*64,'approve_production':False,'expected_prior_deployment_id':'11111111-1111-1111-1111-111111111111','approval_ref':'closed'}
+          new={**old,'revision':'b'*40,'zip_sha256':'b'*64,'approve_production':True,'approval_ref':'fixture only'}
+          preview={'region':region,'revision':new['revision'],'zip_sha256':new['zip_sha256'],'approve_preview':True,'approval_ref':'fixture only'}
+          path=['production-request.json']
+          assert eligible(old,new,preview,path,region)
+          for invalid in ({**new,'approve_production':False},{**new,'zip_sha256':'c'*64},{**new,'region':'wrong'},{**new,'approval_ref':''},{**new,'expected_prior_deployment_id':'22222222-2222-2222-2222-222222222222'}):
+              assert not eligible(old,invalid,preview,path,region)
+          assert not eligible(new,new,preview,path,region)
+          assert not eligible(old,new,preview,path+['other'],region)
+          assert not eligible(old,new,{**preview,'approve_preview':False},path,region)
+          assert not eligible(old,{**old,'approve_production':True},{**preview,'revision':old['revision'],'zip_sha256':old['zip_sha256']},path,region)
+          print('PASS: approval transition fixtures; no credentials or deployment used')
+          assert os.environ['FORCED']=='false'
+          before=os.environ['BEFORE'];after=os.environ['AFTER']
+          assert re.fullmatch('[a-f0-9]{40}',before) and git('rev-parse','HEAD')==after
+          assert git('rev-parse','HEAD^')==before
+          paths=git('diff','--name-only',before,after).splitlines()
+          current=json.loads(Path('production-request.json').read_text())
+          previous=json.loads(git('show',before+':production-request.json'))
+          actual_preview=json.loads(Path('preview-request.json').read_text())
+          approved=eligible(previous,current,actual_preview,paths,region)
+          installation=paths==['.github/workflows/auto-production.yml'] and current['approve_production'] is False and previous==current
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('approved='+str(approved).lower()+'\ninstallation='+str(installation).lower()+'\n')
+          print('Production gate:', 'approved' if approved else 'closed; no deployment')
+          PY
+  check-only:
+    needs: gate
+    if: needs.gate.outputs.installation == 'true'
+    uses: ./.github/workflows/search-release.yml
+  release:
+    needs: gate
+    if: needs.gate.outputs.approved == 'true'
+    uses: ./.github/workflows/search-release.yml
+    with:
+      deploy_production: true
+    secrets: inherit
