@@ -48,3 +48,5 @@ jobs:
 # 2026-12-15: verify same PA speaker candidate and changed-path inventory; no production authorization.
 
 # 2026-12-15: no-input preview candidate resolution check only; production remains forbidden on push.
+
+# 2026-12-15: verify mobile screenshot capture on approved existing candidate, no production authorization.
