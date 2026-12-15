@@ -2,6 +2,10 @@ name: Search release - check then optionally deploy approved ZIP
 on:
   workflow_call:
     inputs:
+      deploy_production:
+        required: false
+        type: boolean
+        default: false
       candidate_revision:
         required: false
         type: string
@@ -52,7 +56,7 @@ jobs:
         env:
           REQUESTED_REVISION: ${{ inputs.candidate_revision }}
           REQUESTED_SHA: ${{ inputs.candidate_sha256 }}
-          PRODUCTION: ${{ inputs.deploy_production == true && github.event_name == 'workflow_dispatch' }}
+          PRODUCTION: ${{ inputs.deploy_production == true && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.workflow_ref == 'kitagomi00-bot/otomeguri-kumamoto/.github/workflows/auto-production.yml@refs/heads/main' && github.run_attempt == 1)) }}
         run: |
           python3 - <<'PY'
           import json,os,re
@@ -141,7 +145,7 @@ jobs:
           if-no-files-found: error
   deploy:
     needs: check
-    if: success() && needs.check.result == 'success' && github.event_name == 'workflow_dispatch' && github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main' && inputs.deploy_production == true
+    if: success() && needs.check.result == 'success' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.workflow_ref == 'kitagomi00-bot/otomeguri-kumamoto/.github/workflows/auto-production.yml@refs/heads/main' && github.run_attempt == 1)) && github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main' && inputs.deploy_production == true
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -174,6 +178,13 @@ jobs:
           assert q['revision']==os.environ['REVISION'] and q['zip_sha256']==os.environ['ZIP_SHA']
           assert q['approval_ref'].strip()
           PY
+      - name: Require approval and preview still current on main
+        run: |
+          set -euo pipefail
+          git -C control fetch --no-tags origin refs/heads/main
+          for name in production-request.json preview-request.json; do
+            git -C control show "FETCH_HEAD:$name" | cmp - "control/$name"
+          done
       - name: Recheck the passed artifact bytes
         run: |
           python3 - <<'PY'
