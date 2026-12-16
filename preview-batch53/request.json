@@ -1,0 +1,9 @@
+{
+  "region": "kumamoto",
+  "source_revision": "788c2527f3cac64959d17ce919c4cd182cf2fc4d",
+  "approve_preview": true,
+  "approve_production": false,
+  "approval_ref": "2026-12-16 JST owner explicitly requested latest Safari preview update, not production",
+  "delta_sha256": "a31a437463edd33e684e328448a3d49307130207b581b06eced53f01585855a5",
+  "manifest_sha256": "630082ecff5fdbc4281ba4b98a4e88ae027c6ca022c6c0a13543423061d2331f"
+}
