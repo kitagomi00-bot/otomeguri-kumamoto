@@ -45,7 +45,7 @@ jobs:
           from pathlib import Path,PurePosixPath
           import zipfile,hashlib,stat
           p=Path('control/qa/model-800-fixture.zip')
-          assert hashlib.sha256(p.read_bytes()).hexdigest()=='91f203b6d47f84e5ba0426eb3487d3ae832d3058f51185f19c77feac9a89e463'
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='51ccabd8d79c6829bd16c713df0f6d4b5755d092a0058f49555f84a2b1e59746'
           with zipfile.ZipFile(p) as z:
               e=z.infolist()
               assert len(e)<=40 and sum(f.file_size for f in e)<5_000_000
