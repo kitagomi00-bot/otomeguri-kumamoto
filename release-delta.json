@@ -1,7 +1,7 @@
 {
   "region": "kumamoto",
   "baseline_manifest_sha256": "4e45dd24b7ce28fa83bd4d12c7d53084a034c9f02922a64a8b262c3575da483e",
-  "approval_ref": "2026-12-23 owner approved eight regional duplicate-remediation pages per region for public preview and verification only; no production deployment",
+  "approval_ref": "2026-12-23 owner approved eight regional duplicate-remediation pages per region after typo correction and verification; production conditional on passed checks",
   "updates": [
     {
       "path": "instruments/pa-speakers/index.html",
@@ -11,7 +11,7 @@
     {
       "path": "models/boss-gt-1000core-buyback-model-guide/index.html",
       "old_sha256": "b1c88890b25a74789cad047ac697386f72ba6f192b001533376f4ca5248dfe35",
-      "new_sha256": "81f2e33548f8a54de3d22092bc5cb8dda00a0a2d9c85a171af20e5d10308d66b"
+      "new_sha256": "98d052b333361b3288040a581dc7b9bc8fc8aac8a593423f8fc95257881da8cc"
     },
     {
       "path": "guides/effects/boss-rc505mkii-buyback/index.html",
