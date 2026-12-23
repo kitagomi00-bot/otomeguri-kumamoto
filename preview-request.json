@@ -1,7 +1,7 @@
 {
   "region": "kumamoto",
-  "revision": "3b10da23fd8ac24b758470bb237b9d2998acd2a9",
-  "zip_sha256": "050d9587d70b27409fa0f5d7f9dabdcb46e755fc152df9ca02450be4b97b7491",
+  "revision": "7e75b275925e5222d88ccae26b80a9c15a1694eb",
+  "zip_sha256": "3e68d33536831b02aa8c5abfb8ad1c09601dc90f12c915848d1b1b5afe5d8c52",
   "approve_preview": true,
-  "approval_ref": "2026-12-23 owner approved eight regional duplicate-remediation pages per region for public preview and verification only; no production deployment"
+  "approval_ref": "2026-12-23 owner approved corrected eight-page regional candidate after verification; previous preview verified, correction text only"
 }
