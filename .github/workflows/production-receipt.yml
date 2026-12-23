@@ -1,0 +1,45 @@
+name: Current production deployment receipt (read only)
+on:
+  push:
+    branches: [main]
+    paths: ['production-receipt-request.json']
+permissions:
+  contents: read
+jobs:
+  receipt:
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm current deployment identity using GET only
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          from urllib.request import Request,build_opener,HTTPRedirectHandler
+          p=json.loads(Path('production-request.json').read_text())
+          q=json.loads(Path('production-receipt-request.json').read_text())
+          a=os.environ['CLOUDFLARE_ACCOUNT_ID']; t=os.environ['CLOUDFLARE_API_TOKEN']
+          assert re.fullmatch('[a-fA-F0-9]{32}',a) and t
+          assert p['region']==q['region']=='kumamoto' and p['approve_production'] is False
+          assert p['revision']==q['revision'] and p['zip_sha256']==q['zip_sha256']
+          assert re.fullmatch('[a-f0-9]{8}',q['deployment_prefix'])
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          url='https://api.cloudflare.com/client/v4/accounts/'+a+'/pages/projects/otomeguri-kumamoto'
+          with build_opener(NoRedirect()).open(Request(url,headers={'Authorization':'Bearer '+t},method='GET'),timeout=25) as f: result=json.load(f)
+          assert result['success'] is True
+          project=result['result']; deployment=project['canonical_deployment']; did=deployment['id']
+          assert project['name']=='otomeguri-kumamoto' and project['source'] is None and project['production_branch']=='main'
+          assert re.fullmatch('[a-f0-9-]{36}',did) and did.startswith(q['deployment_prefix'])
+          assert deployment['environment']=='production' and deployment['latest_stage']['status']=='success'
+          print('Verified production deployment UUID:',did)
+          print('Verified receipt for approved revision:',q['revision'])
+          print('Read-only confirmation; no deployment or DNS change.')
+          PY
