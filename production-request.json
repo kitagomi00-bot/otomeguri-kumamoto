@@ -1,8 +1,8 @@
 {
   "region": "kumamoto",
-  "revision": "8f3b30627a0c6b432a89c335f1b274552e33e573",
-  "zip_sha256": "b1206ac144f410b614fc46694229eebc474f3b90165122e0297acad55d9f446f",
-  "approve_production": false,
+  "revision": "7e75b275925e5222d88ccae26b80a9c15a1694eb",
+  "zip_sha256": "3e68d33536831b02aa8c5abfb8ad1c09601dc90f12c915848d1b1b5afe5d8c52",
+  "approve_production": true,
   "expected_prior_deployment_id": "17df9f52-7f0b-4267-af28-80e03704dd62",
-  "approval_ref": "Completed release; no new production deployment approved."
+  "approval_ref": "2026-12-23 owner explicitly approved only eight duplicate-remediation pages in each region after correcting GT-1000CORE wording and verifying; no intake or new pages; automatic deployment only after all gates pass"
 }
