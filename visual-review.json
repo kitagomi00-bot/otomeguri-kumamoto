@@ -3,7 +3,40 @@
   "baseline_revision": "8f3b30627a0c6b432a89c335f1b274552e33e573",
   "baseline_zip_sha256": "b1206ac144f410b614fc46694229eebc474f3b90165122e0297acad55d9f446f",
   "baseline_deployment_id": "17df9f52-7f0b-4267-af28-80e03704dd62",
-  "candidate_revision": "8f3b30627a0c6b432a89c335f1b274552e33e573",
-  "candidate_zip_sha256": "b1206ac144f410b614fc46694229eebc474f3b90165122e0297acad55d9f446f",
-  "allowed_changed_routes": []
+  "candidate_revision": "3b10da23fd8ac24b758470bb237b9d2998acd2a9",
+  "candidate_zip_sha256": "050d9587d70b27409fa0f5d7f9dabdcb46e755fc152df9ca02450be4b97b7491",
+  "allowed_changed_routes": [
+    {
+      "route": "/guides/amps/marshall-dsl20cr-dsl40cr-buyback/",
+      "reason": "Owner-approved visible regional selling guidance and relevant local content; shared design and other routes unchanged."
+    },
+    {
+      "route": "/guides/comparisons/djm-750mk2-vs-mg12xu-dj-pa-mixer-difference-buyback/",
+      "reason": "Owner-approved visible regional selling guidance and relevant local content; shared design and other routes unchanged."
+    },
+    {
+      "route": "/guides/dj/pioneer-ddj-flx6-gt-buyback/",
+      "reason": "Owner-approved visible regional selling guidance and relevant local content; shared design and other routes unchanged."
+    },
+    {
+      "route": "/guides/effects/boss-rc505mkii-buyback/",
+      "reason": "Owner-approved visible regional selling guidance and relevant local content; shared design and other routes unchanged."
+    },
+    {
+      "route": "/guides/wind/yamaha-yfl212-yfl312-buyback/",
+      "reason": "Owner-approved visible regional selling guidance and relevant local content; shared design and other routes unchanged."
+    },
+    {
+      "route": "/instruments/mic-preamps/",
+      "reason": "Owner-approved visible regional selling guidance and relevant local content; shared design and other routes unchanged."
+    },
+    {
+      "route": "/instruments/speaker-cabinets/",
+      "reason": "Owner-approved visible regional selling guidance and relevant local content; shared design and other routes unchanged."
+    },
+    {
+      "route": "/models/boss-gt-1000core-buyback-model-guide/",
+      "reason": "Owner-approved visible regional selling guidance and relevant local content; shared design and other routes unchanged."
+    }
+  ]
 }
