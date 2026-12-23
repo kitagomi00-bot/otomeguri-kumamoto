@@ -3,5 +3,6 @@
   "revision": "7e75b275925e5222d88ccae26b80a9c15a1694eb",
   "zip_sha256": "3e68d33536831b02aa8c5abfb8ad1c09601dc90f12c915848d1b1b5afe5d8c52",
   "deployment_prefix": "755f4396",
-  "verified_public_run_id": 51250785921
+  "verified_public_run_id": 51250785921,
+  "retry_reason": "Direct Upload project omits optional source property; use same proven GET-only optional-field interpretation"
 }

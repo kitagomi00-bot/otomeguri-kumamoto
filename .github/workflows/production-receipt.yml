@@ -36,9 +36,10 @@ jobs:
           with build_opener(NoRedirect()).open(Request(url,headers={'Authorization':'Bearer '+t},method='GET'),timeout=25) as f: result=json.load(f)
           assert result['success'] is True
           project=result['result']; deployment=project['canonical_deployment']; did=deployment['id']
-          assert project['name']=='otomeguri-kumamoto' and project['source'] is None and project['production_branch']=='main'
+          assert project['name']=='otomeguri-kumamoto' and project.get('source') is None and project['production_branch']=='main'
           assert re.fullmatch('[a-f0-9-]{36}',did) and did.startswith(q['deployment_prefix'])
-          assert deployment['environment']=='production' and deployment['latest_stage']['status']=='success'
+          with build_opener(NoRedirect()).open(Request(url+'/deployments/'+did,headers={'Authorization':'Bearer '+t},method='GET'),timeout=25) as f: info=json.load(f)
+          detail=info['result']; assert info['success'] is True and detail['id']==did and detail['environment']=='production' and detail['latest_stage']['status']=='success'
           print('Verified production deployment UUID:',did)
           print('Verified receipt for approved revision:',q['revision'])
           print('Read-only confirmation; no deployment or DNS change.')
