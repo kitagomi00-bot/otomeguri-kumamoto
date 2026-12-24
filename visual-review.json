@@ -3,7 +3,12 @@
   "baseline_revision": "7e75b275925e5222d88ccae26b80a9c15a1694eb",
   "baseline_zip_sha256": "3e68d33536831b02aa8c5abfb8ad1c09601dc90f12c915848d1b1b5afe5d8c52",
   "baseline_deployment_id": "755f4396-0706-44ce-afa7-0d3ce27273f2",
-  "candidate_revision": "7e75b275925e5222d88ccae26b80a9c15a1694eb",
-  "candidate_zip_sha256": "3e68d33536831b02aa8c5abfb8ad1c09601dc90f12c915848d1b1b5afe5d8c52",
-  "allowed_changed_routes": []
+  "candidate_revision": "2f27e6d079a9f04c0f9bc262857a467aae4eea64",
+  "candidate_zip_sha256": "938d2a0c198a5b15767a6023703e744a25b4585fe324e815cdecca2c6f150245",
+  "allowed_changed_routes": [
+    {
+      "route": "/",
+      "reason": "Owner-approved region-specific title, description and opening copy only; all other paths unchanged"
+    }
+  ]
 }
