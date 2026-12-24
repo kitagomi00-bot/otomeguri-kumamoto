@@ -1,0 +1,68 @@
+name: Combined existing-reader generation (no deployment)
+on:
+  push:
+    branches: ['qa/combined-existing-20261224']
+    paths: ['.github/workflows/combined-existing-generation.yml','qa/combined-existing/**']
+permissions:
+  contents: read
+jobs:
+  generate:
+    if: github.repository == 'kitagomi00-bot/otomeguri-kumamoto' && github.ref == 'refs/heads/qa/combined-existing-20261224'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      CI: 'true'
+      ASTRO_TELEMETRY_DISABLED: '1'
+      NPM_CONFIG_AUDIT: 'false'
+      NPM_CONFIG_FUND: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kitagomi00-bot/otomeguri-kumamoto
+          ref: 0769dcf59f0cab012811419d0c0a6d5f771bced8
+          path: public-k
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kitagomi00-bot/otomeguri-kitakyushu
+          ref: 2a311fb3074a6dd62760ab67ebbd80cd1d30cf48
+          path: public-kk
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reconstruct approved reader assets and verified sanitized source
+        run: |
+          python -m pip install --disable-pip-version-check 'lxml==5.4.0'
+          python control/qa/combined-existing/generate_candidate.py prepare
+      - name: Generate both regional noindex static candidates
+        run: |
+          set -euo pipefail
+          cd reader
+          npm ci --ignore-scripts --no-audit --no-fund
+          for region in kumamoto kitakyushu; do
+            READER_REGION="$region" ./node_modules/.bin/astro build > "$RUNNER_TEMP/reader-$region.log" 2>&1 || { tail -35 "$RUNNER_TEMP/reader-$region.log"; exit 1; }
+            echo "$region reader static generation complete"
+          done
+      - name: Assemble preserved duplicate remedies and verify all reader URLs
+        run: |
+          set -uo pipefail
+          failed=0
+          for region in kumamoto kitakyushu; do
+            python control/qa/combined-existing/generate_candidate.py "$region" || failed=1
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: combined-existing-noindex-candidates
+          path: result/
+          retention-days: 7
+          if-no-files-found: error
