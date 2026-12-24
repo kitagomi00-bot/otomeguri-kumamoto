@@ -90,6 +90,23 @@ def main():
    assert patch['nav'].startswith('<nav class="article-appraisal-memo-link"') and patch['nav'].endswith('</nav>')
    s=re.sub(r'<main\b[^>]*>',lambda x:x.group()+patch['nav'],s,count=1)
    review[n]=s.encode();assert sha(review[n])==patch['after']
+  # One distinct stylesheet preserves old CSS bytes/caching. Apply only to existing memo navigation.
+  csspath='_astro/otomeguri-article-memo-b78.css'
+  css="""/* Memo navigation: readable label, full-sized touch target, no change to article layout rules. */
+.article-appraisal-memo-link{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;box-sizing:border-box;margin:0 0 16px;padding:10px 12px;border:1px solid #e3c8ad;border-radius:12px;background:#fffaf3;color:#4e3527}
+.article-appraisal-memo-link>span{font-size:14px;font-weight:600;line-height:1.5}
+.article-appraisal-memo-link>a{display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:44px;max-width:100%;padding:8px 11px;border:1px solid #cda98c;border-radius:8px;background:#fffdf8;color:#873f24;font-size:15px;font-weight:600;line-height:1.5;text-decoration:none;overflow-wrap:anywhere}
+@media(max-width:480px){.article-appraisal-memo-link{flex-direction:column;align-items:stretch}.article-appraisal-memo-link>a{width:100%}}
+"""
+  navpages=[]
+  assert csspath not in review
+  for n,b in list(review.items()):
+   if n.endswith('.html') and b'class="article-appraisal-memo-link"' in b:
+    s=b.decode();assert s.count('</head>')==1 and s.count('class="article-appraisal-memo-link"')==1
+    review[n]=s.replace('</head>',f'<link rel="stylesheet" href="/{csspath}"></head>',1).encode()
+    navpages.append(n)
+  assert len(navpages)==211
+  review[csspath]=css.encode()
   rr=verify(review,r,False,original)
   write(dest/'preview'/r,review)
   prod=review.copy();origin=f'https://{r}.otomeguri-kaitori.com'
@@ -114,7 +131,7 @@ def main():
   a=save(dest/f'{r}-preview.zip',review);b=save(dest/f'{r}-production.zip',prod)
   manifest={'preview':{n:sha(b) for n,b in review.items()},'production':{n:sha(b) for n,b in prod.items()},'preview_zip_sha256':a,'production_zip_sha256':b}
   (dest/f'{r}-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
-  result[r]={'preview':rr,'production':rp,'restored_memos':len(q['patches']),'preview_zip_sha256':a,'production_zip_sha256':b}
+  result[r]={'preview':rr,'production':rp,'restored_memos':len(q['patches']),'memo_pages_styled':len(navpages),'preview_zip_sha256':a,'production_zip_sha256':b}
  (dest/'report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
  print(json.dumps(result,ensure_ascii=False))
 if __name__=='__main__':main()
