@@ -30,7 +30,7 @@ def write(root,data):
   f=root/n;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b)
 def b53(region):
  repo=ROOT/('public-kk' if region=='kitakyushu' else 'public-k')
- arch=repo/f'otomeguri_{region}_20261214_review_only.zip'
+ arch=ROOT/('baseline-kk' if region=='kitakyushu' else 'baseline-k')/f'otomeguri_{region}_20261214_review_only.zip'
  assert sha(arch.read_bytes())==EXPECTED[region]
  record=json.loads((Q/'b53-records.json').read_text())[region]
  import io

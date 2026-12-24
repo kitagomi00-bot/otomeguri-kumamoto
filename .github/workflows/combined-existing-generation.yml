@@ -32,6 +32,18 @@ jobs:
           ref: 2a311fb3074a6dd62760ab67ebbd80cd1d30cf48
           path: public-kk
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kitagomi00-bot/otomeguri-kumamoto
+          ref: a26647f9fc713b9dff9a4817eedf0d3ca208ffd0
+          path: baseline-k
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kitagomi00-bot/otomeguri-kitakyushu
+          ref: 6125db130ef36bd8966d82e9df7042bf3c5dd562
+          path: baseline-kk
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
