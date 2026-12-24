@@ -102,6 +102,12 @@ def assemble(region):
    assert '本体寸法920g' not in s
   data[n]=s.encode()
  assert len(overlays)==8
+ # Manufacturer identification guide lacked a search-description tag in the reader template.
+ n='guides/manufacturer-identification/index.html'
+ s=data[n].decode()
+ assert not re.search(desc,s) and s.count('</head>')==1
+ s=s.replace('</head>','<meta name="description" content="楽器を売る前に、Fender・YAMAHA・Roland・BOSSの型番や製造番号を確認する方法と、状態・付属品・搬出条件の整理ポイントを紹介します。"></head>',1)
+ data[n]=s.encode()
  # Preserve all previously referenced public assets, attribution, and old CSS bytes.
  for n,b in old.items():
   if n.startswith('images/') or n.startswith('_astro/'):
