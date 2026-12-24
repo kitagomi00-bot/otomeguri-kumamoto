@@ -1,7 +1,7 @@
 {
   "region": "kumamoto",
   "baseline_manifest_sha256": "4e45dd24b7ce28fa83bd4d12c7d53084a034c9f02922a64a8b262c3575da483e",
-  "approval_ref": "2026-12-23 owner approved eight regional duplicate-remediation pages per region after typo correction and verification; production conditional on passed checks",
+  "approval_ref": "2026-12-24 owner approved B74 homepage-only transfer and noindex preview/browser verification; production NOT approved",
   "updates": [
     {
       "path": "instruments/pa-speakers/index.html",
@@ -47,6 +47,11 @@
       "path": "guides/wind/yamaha-yfl212-yfl312-buyback/index.html",
       "old_sha256": "9a781467c2668844f382bd233310f5707545087465574213a4eef45739ab07ee",
       "new_sha256": "ddd72f95efa17222d506ebe7d54314cbcf40e1a48da0f4b95a6da0608716d656"
+    },
+    {
+      "path": "index.html",
+      "old_sha256": "579ed06bd5cfe9e5e8526d4970a17a85cdd7860293d5bcde43a28e2eed848b90",
+      "new_sha256": "8e612ed6129b0d30c2eead20f2ea5a8eb54078d2c78e6a09632f074555c5779e"
     }
   ]
 }
