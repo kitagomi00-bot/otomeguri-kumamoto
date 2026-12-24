@@ -84,7 +84,7 @@ def assemble(region):
  title=r'<title>[^<]*</title>';desc=r'<meta name="description"[^>]*>'
  regional=r'<section class="regional-appraisal-context".*?</section>'
  style=r'<style>\.regional-appraisal-context\{[^<]*</style>'
- sub=r'<p class="otomeguri-subline">.*?</p>'
+ sub=r'(<p\b[^>]*\bclass="otomeguri-subline"[^>]*>)(.*?)(</p>)'
  overlays=[]
  for n,b in changes.items():
   if not n.endswith('.html'):continue
@@ -95,7 +95,8 @@ def assemble(region):
    s=s.replace('</main>',exact(regional,src)+'</main>',1).replace('</head>',exact(style,src)+'</head>',1)
    overlays.append(n)
   if n=='index.html':
-   for p in (title,desc,sub):s=tag(p,s,src)
+   for p in (title,desc):s=tag(p,s,src)
+   a=exact(sub,s);b=exact(sub,src);s=s.replace("".join(a),a[0]+b[1]+a[2],1)
   if n=='models/boss-gt-1000core-buyback-model-guide/index.html':
    s=s.replace('本体寸法920g','本体重量約920g')
    assert '本体寸法920g' not in s
@@ -143,12 +144,14 @@ def assemble(region):
  summary={'region':region,'status':'PASS' if not problems else 'BLOCKED','html_count':len(actual),'old_paths_preserved':expected<=actual,'new_reader_urls':[GUIDE],'new_model_urls':0,'overlay_count':len(overlays),'asset_count':len([n for n in data if n.startswith('images/')]),'problems':sorted(set(problems))}
  dest=ROOT/'result';dest.mkdir(exist_ok=True)
  (dest/f'{region}-report.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
- print(region,'HTML',len(actual),'regional overlay',len(overlays),'issues',len(problems), sorted(set(problems))[:25])
- if problems:raise SystemExit(1)
- p=dest/f'{region}-noindex-candidate.zip'
+ print(region,'HTML',len(actual),'regional overlay',len(overlays),'issues',len(problems), sorted(set(problems)))
+ # Quarantined structural issues may be reviewed from saved noindex output. Never export private/cross-region/intake/index-policy output.
+ if any(k in {'index-policy','foreign-region','internal-visible-copy','form-destination','intake-destination'} for _,k in problems):raise SystemExit(1)
+ p=dest/(f'{region}-'+('blocked-noindex.zip' if problems else 'noindex-candidate.zip'))
  with zipfile.ZipFile(p,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
   for n,b in sorted(data.items()):z.writestr(n,b)
  (dest/f'{region}-manifest.json').write_text(json.dumps({'archive_sha256':sha(p.read_bytes()),'files':{n:sha(b) for n,b in sorted(data.items())}},indent=2))
+ if problems:raise SystemExit(1)
 if __name__=='__main__':
  if sys.argv[1]=='prepare':prepare()
  else:assemble(sys.argv[1])

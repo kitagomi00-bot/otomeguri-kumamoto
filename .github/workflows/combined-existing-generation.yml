@@ -75,9 +75,9 @@ jobs:
           done
           exit "$failed"
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: always()
         with:
-          name: combined-existing-noindex-candidates
+          name: combined-existing-noindex-review-results
           path: result/
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: warn
