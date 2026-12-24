@@ -49,6 +49,11 @@ def prepare():
  assert not any(n.startswith('public/') or 'prepared-batch' in n for n in files)
  assert all(n.startswith(('src/','data/','scripts/')) or n in ['.nvmrc','astro.config.mjs','package-lock.json','package.json','tsconfig.json'] for n in files)
  assert not any((b'ghp_' in b or b'-----BEGIN PRIVATE KEY-----' in b) for b in files.values())
+ adjustments=(Q/'reader-adjustments.json').read_bytes()
+ assert sha(adjustments)=='fba4a972704b86b62828936c0dc1ba437ebceea2f9eb06cf12a9fb1a9c9de5e3'
+ for n,change in json.loads(adjustments).items():
+  assert n in files and sha(files[n])==change['old'],n
+  files[n]=change['new'].encode()
  write(R,files)
  _,a=b53('kumamoto');_,b=b53('kitakyushu')
  def assets(x):return {n:v for n,v in x.items() if n.startswith('images/')}
