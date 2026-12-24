@@ -11,6 +11,8 @@ engine=sys.argv[2] if len(sys.argv)>2 else 'chromium'
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
 paths=['/','/instruments/','/instruments/guitar/','/instruments/classical-guitar/','/instruments/digital-piano-buyback-moving-checks/','/instruments/electronic-drums/','/instruments/pa/','/instruments/mic-preamps/','/instruments/speaker-cabinets/','/model-search/','/models/roland-fp-30x-digital-piano-buyback-model-guide/','/models/boss-gt-1000core-buyback-model-guide/','/guides/regional-sell-or-dispose/','/guides/manufacturer-identification/','/guides/instrument-types/guitar/','/guides/instrument-types/bass/','/guides/instrument-types/drum/','/guides/instrument-types/keys/','/guides/instrument-types/wind/','/guides/comparisons/djm-750mk2-vs-mg12xu-dj-pa-mixer-difference-buyback/','/guides/dj/pioneer-ddj-flx6-gt-buyback/','/guides/wind/yamaha-yfl212-yfl312-buyback/','/guides/effects/boss-rc505mkii-buyback/','/guides/amps/marshall-dsl20cr-dsl40cr-buyback/','/faq/','/contact/']
+if os.environ.get('MEMO_ONLY')=='1':
+ paths=['/instruments/guitar/','/instruments/digital-piano-buyback-moving-checks/','/instruments/electronic-drums/','/instruments/mic-preamps/','/models/roland-fp-30x-digital-piano-buyback-model-guide/','/models/boss-gt-1000core-buyback-model-guide/','/guides/manufacturer-identification/','/guides/instrument-types/guitar/','/guides/instrument-types/bass/','/guides/instrument-types/drum/','/guides/instrument-types/keys/','/guides/instrument-types/wind/']
 out=here/'screens';out.mkdir(exist_ok=True)
 rows=[];functional=[]
 with sync_playwright() as p:
@@ -29,7 +31,7 @@ with sync_playwright() as p:
      resp=page.goto(origin+path,wait_until='load',timeout=12000)
      page.locator('main').wait_for(timeout=5000)
      page.evaluate("""async()=>{let imgs=[...document.images]; for(let i of imgs)i.loading='eager'; await Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]);}""")
-     metrics=page.evaluate("""()=>{const sel=s=>document.querySelector(s);const h=sel('main h1'),main=sel('main');const rect=e=>{let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}};return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,heading:h?.innerText,headingRect:h?rect(h):null,mainHeight:Math.round(main.getBoundingClientRect().height),badImages:[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.getAttribute('src')),hero:sel('.otomeguri-visual img')?rect(sel('.otomeguri-visual img')):null,categories:sel('#buyback-categories')?rect(sel('#buyback-categories')):null,dock:[...document.querySelectorAll('body *')].filter(e=>getComputedStyle(e).position==='fixed'&&e.getBoundingClientRect().height>=24&&e.getBoundingClientRect().width>=100).map(e=>({class:e.className?.toString(),rect:rect(e),bg:getComputedStyle(e).backgroundColor})).slice(0,10),memo:sel('.article-appraisal-memo-link a')?.getAttribute('href')||null};}""")
+     metrics=page.evaluate("""()=>{const sel=s=>document.querySelector(s);const h=sel('main h1'),main=sel('main');const rect=e=>{let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}};return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,heading:h?.innerText,headingRect:h?rect(h):null,mainHeight:Math.round(main.getBoundingClientRect().height),badImages:[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.getAttribute('src')),hero:sel('.otomeguri-visual img')?rect(sel('.otomeguri-visual img')):null,categories:sel('#buyback-categories')?rect(sel('#buyback-categories')):null,dock:[...document.querySelectorAll('body *')].filter(e=>getComputedStyle(e).position==='fixed'&&e.getBoundingClientRect().height>=24&&e.getBoundingClientRect().width>=100).map(e=>({class:e.className?.toString(),rect:rect(e),bg:getComputedStyle(e).backgroundColor})).slice(0,10),memo:sel('.article-appraisal-memo-link a')?.getAttribute('href')||null,memoRect:sel('.article-appraisal-memo-link a')?rect(sel('.article-appraisal-memo-link a')):null,memoNavRect:sel('.article-appraisal-memo-link')?rect(sel('.article-appraisal-memo-link')):null,memoDisplay:sel('.article-appraisal-memo-link')?getComputedStyle(sel('.article-appraisal-memo-link')).display:null};}""")
      failures=[]
      if not resp or resp.status!=200:failures.append('http')
      if not metrics['heading'] or not metrics['headingRect'] or metrics['headingRect']['w']<=0:failures.append('heading')
@@ -37,6 +39,9 @@ with sync_playwright() as p:
      if metrics['badImages']:failures.append('image')
      if errors:failures.append('javascript')
      if missing:failures.append('local-response')
+     if os.environ.get('MEMO_ONLY')=='1':
+      t=metrics['memoRect'];nav=metrics['memoNavRect']
+      if not t or not nav or metrics['memoDisplay']!='flex' or t['h']<44 or t['x']<nav['x'] or t['x']+t['w']>nav['x']+nav['w']+1 or nav['x']+nav['w']>width+1:failures.append('memo-style')
      rows.append(dict(region=region,width=width,path=path,metrics=metrics,failures=failures,errors=errors,missing=missing))
      if width==390 and path in ['/', '/model-search/','/guides/instrument-types/guitar/','/guides/regional-sell-or-dispose/']:
       page.screenshot(path=str(out/f'{engine}-{region}-{path.strip("/").replace("/","-") or "home"}.png'))
