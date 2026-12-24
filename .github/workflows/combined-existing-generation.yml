@@ -59,6 +59,8 @@ jobs:
           set -euo pipefail
           cd reader
           npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p dist
+          ln -s ../data dist/data
           for region in kumamoto kitakyushu; do
             READER_REGION="$region" ./node_modules/.bin/astro build > "$RUNNER_TEMP/reader-$region.log" 2>&1 || { tail -35 "$RUNNER_TEMP/reader-$region.log"; exit 1; }
             echo "$region reader static generation complete"
