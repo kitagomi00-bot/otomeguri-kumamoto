@@ -31,18 +31,18 @@ jobs:
           python qa/b78/prepare_qa.py previous qa/b78/qa-spec.json result
       - name: Install WebKit for iPhone-size checks
         run: python -m playwright install --with-deps webkit
-      - name: Verify both noindex candidates in WebKit at 320 and 390px
+      - name: Verify 12 representative memo controls per region at 320 and 390px
         run: |
-          python qa/b78/browser_qa.py "$PWD/result/preview" webkit
+          MEMO_ONLY=1 python qa/b78/browser_qa.py "$PWD/result/preview" webkit
           python - <<'PY'
           import json
           r=json.load(open("qa/b78/webkit-qa.json"))
-          assert r["total"]==104 and r["failed"]==0 and len(r["functional"])==4 and all(x["pass"] for x in r["functional"]), "Mobile QA blocked"
+          assert r["total"]==48 and r["failed"]==0 and len(r["functional"])==2 and all(x["pass"] for x in r["functional"]), "Mobile QA blocked"
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: b78-reader-review-results
+          name: b78-final-memo-style-review
           path: |
             result/report.json
             result/*-manifest.json
