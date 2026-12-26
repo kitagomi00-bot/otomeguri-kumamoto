@@ -3,12 +3,1180 @@
   "baseline_revision": "7e75b275925e5222d88ccae26b80a9c15a1694eb",
   "baseline_zip_sha256": "3e68d33536831b02aa8c5abfb8ad1c09601dc90f12c915848d1b1b5afe5d8c52",
   "baseline_deployment_id": "755f4396-0706-44ce-afa7-0d3ce27273f2",
-  "candidate_revision": "2f27e6d079a9f04c0f9bc262857a467aae4eea64",
-  "candidate_zip_sha256": "938d2a0c198a5b15767a6023703e744a25b4585fe324e815cdecca2c6f150245",
+  "candidate_revision": "d9bae6092d1b868981c2ef5c02a9614920316da3",
+  "candidate_zip_sha256": "3f84dbce3369398e4a0f99589f5d7cf09e7cf3f9d26386b1757ad91b6bb3fade",
   "allowed_changed_routes": [
     {
+      "route": "/contact/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/editorial-policy/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/faq/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/guide-index/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/amps/fender-rumble40-rumble100-v3-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/amps/marshall-dsl20cr-dsl40cr-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/bass/ibanez-sr300e-sr500e-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/bass/yamaha-bb434-bb734a-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/check-before-appraisal/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/comparisons/djm-750mk2-vs-mg12xu-dj-pa-mixer-difference-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/comparisons/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/comparisons/roland-fp30x-vs-yamaha-p225-portable-piano-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/comparisons/scarlett-2i2-4th-gen-vs-yamaha-mg12xu-usb-recording-difference/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/condition/broken-guitar-damage-before-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/condition/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/condition/music-equipment-missing-adapter-cables-parts-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/condition/old-instrument-long-storage-repair-condition-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/dj/dj-controller-ddj-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/dj/dj-mixer-djm-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/dj/dj-player-cdj-xdj-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/dj/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/dj/pioneer-ddj-flx6-gt-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/dj/pioneer-ddj800-ddj1000-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/dj/pioneer-xdj-rr-rx2-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/drums-winds-ukulele/acoustic-drums-yamaha-stage-custom-birch-shell-set-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/drums-winds-ukulele/alto-sax-yamaha-yas280-yas62-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/drums-winds-ukulele/electronic-drum-roland-td17kvx2-yamaha-dtx6k3-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/drums-winds-ukulele/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/drums-winds-ukulele/trumpet-yamaha-ytr2330-ytr4335gii-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/drums-winds-ukulele/ukulele-fender-venice-zuma-concert-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/effects/boss-gx100-gx10-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/effects/boss-me80-me90-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/effects/boss-rc505mkii-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/effects/line6-hx-stomp-xl-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/electronic-drums/alesis-nitro-max-mesh-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/electronic-drums/roland-td07dmk-td07kvx-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/guitar/fender-player-ii-stratocaster-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/instrument-types/bass/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/instrument-types/drum/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/instrument-types/guitar/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/instrument-types/keys/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/instrument-types/wind/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/keyboards/casio-px-s1000-px-s1100-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/keyboards/kawai-es110-es120-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/keyboards/korg-kross2-61-88-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/keyboards/roland-fp60-fp60x-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/keyboards/roland-rd88-rd88-ex-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/keyboards/yamaha-ck61-ck88-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/keyboards/yamaha-moxf8-moxf6-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/keyboards/yamaha-mx88-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/keyboards/yamaha-p125-p125a-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/manufacturer-identification/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/model-collections/amp-modelers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/model-collections/dj-pianos-recorders/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/model-collections/effects-amps-recording/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/model-collections/effects-and-pads/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/model-number/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/pa/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/pa/pa-mixer-yamaha-mg12xu-soundcraft-signature12mtk-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/pa/pa-subwoofer-yamaha-dxs12mkii-jbl-eon718s-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/pa/powered-pa-speaker-yamaha-dbr12-jbl-eon712-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/pa/venue-equipment-clearance/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/recording/audio-interface-scarlett-2i2-motu-m2-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/recording/handheld-recorder-zoom-h6essential-tascam-x8-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/recording/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/recording/studio-microphone-shure-sm7b-sm7db-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/recording/zoom-h4npro-h4essential-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/regional-sell-or-dispose/",
+      "reason": "Owner-approved B78 new regional guide; existing regional detail moved without loss."
+    },
+    {
+      "route": "/guides/wind/yamaha-ycl450-ycl650-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/guides/wind/yamaha-yfl212-yfl312-buyback/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
       "route": "/",
-      "reason": "Owner-approved region-specific title, description and opening copy only; all other paths unchanged"
+      "reason": "Owner-approved B78 homepage shortening, region-specific introduction and navigation to the full regional guide."
+    },
+    {
+      "route": "/instruments/500-series-chassis/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/500-series-equipment/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/accessories/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/accordions/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/acoustic-drums/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/acoustic-guitar/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/ad-da-converters/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/all-in-one-dj/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/amps/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/audio-interfaces/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/audio-power-amplifiers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/audio-preamplifiers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/audio-turntables/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/banjos/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/bass/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/cd-sacd-players/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/cd-transports/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/cellos/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/channel-strips/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/chromatic-harmonicas/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/clarinets/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/classical-guitar/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/column-pa-systems/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/cymbals/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/daw-controllers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/digital-audio-interfaces/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/digital-piano-buyback-moving-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/digital-wind-instruments/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/dj-effectors/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/dj-turntables/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/dj/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/double-reed-instruments/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/drum-machines/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/drum-pedals/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/drums/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/dsp-accelerators/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/dtm/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/dvs-interfaces/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/effect-pedal-accessories-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/effect-switchers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/electric-guitar/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/electric-strings/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/electronic-drums/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/electronic-percussion-pads/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/euphoniums/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/field-recorders/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/flutes/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/french-horns/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/grooveboxes/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/guitar-amp-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/guitar-multi-effects-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/guitar/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/handheld-recorders/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/hardware-sequencers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/headphone-amps/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/high-end-audio-speakers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/high-end-dacs/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/high-end-guitar-pickups/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/high-end-headphones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/horn-compression-drivers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/instrument-wireless-systems/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/integrated-audio-amplifiers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/japanese-instruments/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/keyboards/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/mandolins/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/mc-cartridges/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/mc-step-up-transformers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/measurement-microphones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/mic-preamps/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/microphones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/midi-controllers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/midi-interfaces/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/mm-cartridges/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/modular-powered-cases/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/modular-sound-modules/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/monitor-controllers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/monitor-speakers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/mpe-controllers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/multitrack-recorders/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/music-equipment/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/network-audio-adapters/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/network-audio-players/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/open-reel-decks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/pa-floor-monitors/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/pa-mixers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/pa-power-amplifiers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/pa-speakers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/pa-subwoofers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/pa/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/pedal-power-supplies/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/personal-monitor-mixers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/phono-preamplifiers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/portable-keyboard-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/premium-mouthpieces/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/pro-condenser-microphones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/pro-dynamic-microphones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/professional-di-boxes/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/professional-intercoms/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/professional-video-recorders/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/rack-audio-equipment/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/rack-digital-mixers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/rack-sound-modules/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/ribbon-microphones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/samplers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/saxophones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/semi-modular-synths/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/shotgun-microphones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/snare-drums/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/speaker-cabinets/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/speaker-processors/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/stage-boxes/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/streaming-mixers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/strings/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/studio-compressors-limiters/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/studio-equalizers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/studio-recorders/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/studio-reverb-delay/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/synthesizer-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/timecode-generators/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/tonearms/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/trombones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/trumpets/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/tubas/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/tube-audio-amplifiers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/tube-microphones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/ukuleles/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/video-monitor-recorders/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/video-switchers/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/violas/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/violins/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/wind/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/wireless-iem-systems/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/wireless-microphones/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/wireless-video-transmitters/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/instruments/word-clock-generators/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/accuphase/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/akai/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/allen-heath/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/alphatheta/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/ampeg/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/asturias/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/audio-technica/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/bacchus/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/bach/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/behringer/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/blackmagic-design/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/bose/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/boss/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/canopus/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/chase-bliss/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/denon-dj/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/denon/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/doepfer/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/electro-harmonix/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/electro-voice/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/empirical-labs/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/esoteric/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/esp/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/eventide/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/focusrite/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/fostex/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/free-the-tone/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/genelec/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/gretsch/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/ibanez/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/k-yairi/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/kamaka/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/luxman/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/mackie/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/marantz/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/mcintosh/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/mesa-boogie/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/moog/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/muramatsu/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/music-man/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/native-instruments/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/nord/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/onkyo/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/orange/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/ortofon/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/pearl-drums/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/pioneer-audio/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/pioneer-dj/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/prs/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/qsc/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/rane/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/rme/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/rode/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/roland/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/sansui/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/selmer/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/sennheiser/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/sony-audio/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/sound-devices/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/ssl/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/stax/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/strymon/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/tama/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/tascam/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/taylor/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/teac/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/tokai/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/universal-audio/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/walrus-audio/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/warm-audio/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/warwick/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/manufacturers/yamaha/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/model-search/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/models/boss-gt-1000core-buyback-model-guide/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/models/eventide-h90-harmonizer-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/models/focusrite-scarlett-2i2-4th-gen-buyback-model-guide/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/models/fractal-audio-fm3-mark-ii-turbo-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/models/neural-dsp-quad-cortex-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/models/pioneer-dj-ddj-flx4-dj-controller-buyback-model-guide/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/models/roland-fp-30x-digital-piano-buyback-model-guide/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/models/roland-spd-sx-pro-sampling-pad-buyback-checks/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/models/yamaha-thr30ii-wireless-buyback-model-guide/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/models/zoom-h6essential-recorder-buyback-model-guide/",
+      "reason": "Owner-approved B78 combined existing article, image, regional SEO and readable sell-preparation navigation improvements, exact reviewed candidate."
+    },
+    {
+      "route": "/sell-preparation/by-situation/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
+    },
+    {
+      "route": "/sell-preparation/",
+      "reason": "Owner-approved B78 combined reader-facing shared layout, SEO, accessibility and navigation updates, exact reviewed candidate."
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "region": "kumamoto",
-  "revision": "2f27e6d079a9f04c0f9bc262857a467aae4eea64",
-  "zip_sha256": "938d2a0c198a5b15767a6023703e744a25b4585fe324e815cdecca2c6f150245",
+  "revision": "d9bae6092d1b868981c2ef5c02a9614920316da3",
+  "zip_sha256": "3f84dbce3369398e4a0f99589f5d7cf09e7cf3f9d26386b1757ad91b6bb3fade",
   "approve_preview": true,
-  "approval_ref": "2026-12-24 owner approved B74 homepage-only transfer and noindex preview/browser verification; production NOT approved"
+  "approval_ref": "2026-12-26 owner explicitly approved B78 verified existing-site combined candidate registration and production update for both regions. Prior B78 WebKit 104+48 checks passed; no separate preview deployment requested."
 }
