@@ -1,8 +1,8 @@
 {
   "region": "kumamoto",
-  "revision": "d9bae6092d1b868981c2ef5c02a9614920316da3",
-  "zip_sha256": "3f84dbce3369398e4a0f99589f5d7cf09e7cf3f9d26386b1757ad91b6bb3fade",
-  "approve_production": false,
+  "revision": "1a4197a97907cae7765e40ee2bf896b5eef50255",
+  "zip_sha256": "8eed134d0c77ef881f093e665e9141fb041ef117244bc4a386c15a902854df02",
+  "approve_production": true,
   "expected_prior_deployment_id": "da1275ca-c472-4285-8a2d-90161405e733",
-  "approval_ref": "Completed verified B79 release; no new production deployment approved."
+  "approval_ref": "2026-12-26 owner: 'もうやった事は反映してあとはGoogleの巡回を待つ' and 'はいじゃあ進めて' to explicitly listed B82–85 consolidation, checks, then production update of both regions. Deploy only after required gated tests pass."
 }
