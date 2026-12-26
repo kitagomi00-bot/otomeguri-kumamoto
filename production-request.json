@@ -2,7 +2,7 @@
   "region": "kumamoto",
   "revision": "d9bae6092d1b868981c2ef5c02a9614920316da3",
   "zip_sha256": "3f84dbce3369398e4a0f99589f5d7cf09e7cf3f9d26386b1757ad91b6bb3fade",
-  "approve_production": true,
+  "approve_production": false,
   "expected_prior_deployment_id": "755f4396-0706-44ce-afa7-0d3ce27273f2",
-  "approval_ref": "2026-12-26 owner approved B78 exact candidate; first public check had only obsolete homepage-search locator failures and deploy was skipped. Corrected test selector, same candidate SHA; authorized original production update."
+  "approval_ref": "B79 completed verified release; no new production deployment approved. Current deployment full UUID receipt pending; prior rollback target retained until receipt."
 }
