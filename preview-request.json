@@ -1,7 +1,7 @@
 {
   "region": "kumamoto",
-  "revision": "d9bae6092d1b868981c2ef5c02a9614920316da3",
-  "zip_sha256": "3f84dbce3369398e4a0f99589f5d7cf09e7cf3f9d26386b1757ad91b6bb3fade",
+  "revision": "1a4197a97907cae7765e40ee2bf896b5eef50255",
+  "zip_sha256": "8eed134d0c77ef881f093e665e9141fb041ef117244bc4a386c15a902854df02",
   "approve_preview": true,
-  "approval_ref": "2026-12-26 owner explicitly approved B78 verified existing-site combined candidate registration and production update for both regions. Prior B78 WebKit 104+48 checks passed; no separate preview deployment requested."
+  "approval_ref": "2026-12-26 owner requested reflect completed B82–85 improvements and wait for Google; approved one consolidated checked candidate and production update. No separate preview deployment requested."
 }
