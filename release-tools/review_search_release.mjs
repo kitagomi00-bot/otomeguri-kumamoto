@@ -104,7 +104,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     const menu=page.locator('.site-nav--mobile summary');await menu.click();assert(await menu.evaluate(el=>el.parentElement.open),'Menu did not open');await menu.click();
     const card=page.locator('#buyback-categories .buyback-category').first();const href=await card.getAttribute('href');
     await Promise.all([page.waitForURL(u=>u.origin===origin&&u.pathname===new URL(href,origin).pathname),card.click()]);await page.goBack();assert.equal(new URL(page.url()).pathname,'/');
-    await page.locator('.otomeguri-shortcuts a[href="/model-search/"]').click();await page.waitForURL(u=>u.pathname==='/model-search/');
+    const searchLink=page.locator('.otomeguri-opening a.otomeguri-appraisal[href="/model-search/"]:visible, .otomeguri-shortcuts a[href="/model-search/"]:visible').first();assert(await searchLink.isVisible(),'Visible homepage model-search navigation missing');await searchLink.click();await page.waitForURL(u=>u.pathname==='/model-search/');
     const total=await page.locator('[data-r50-search-item]:visible').count();assert(total>0,'No models');await page.locator('#r50-query').fill('FP-30X');await page.locator('[data-r50-form] button[type=submit]').click();const n=await page.locator('[data-r50-search-item]:visible').count();assert(n>0&&n<total,'Search failed');
     for(const key of ['phone','line','email']){
      await open('/');const a=page.locator('.otomeguri-dock [data-dock-slot="'+key+'"]');const link=await a.getAttribute('href');
