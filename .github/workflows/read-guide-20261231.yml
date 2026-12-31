@@ -1,0 +1,139 @@
+name: Verify national guide over HTTPS
+on:
+  push:
+    branches: ["review/guide-20261231"]
+    paths: [".github/workflows/read-guide-20261231.yml"]
+permissions: {}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Read public guide assets and index controls
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/guide_check.py" <<'PY'
+          import hashlib, http.client, pathlib, re, sys, time, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+
+          host = 'otomeguri-kaitori.com'
+          origin = 'https://' + host
+          listing = pathlib.Path('verified-paths.txt')
+          digest = '6d436ec4ba99bf43f8f4c5e8a095a608fc8a8dd6bcb4c18ea08d274972f6cd43'
+          script_digest = 'fab425bb09d18117496f5a93f063f4f2803cb071773855bc4ff94ecfdda9c725'
+
+          def require(condition, reason):
+              if not condition:
+                  raise ValueError(reason)
+
+          def verify_list(urls):
+              require(len(urls) == len(set(urls)) == 290, 'sitemap count')
+              require(all(re.fullmatch(re.escape(origin)+r'/(?:[a-z0-9_-]+/)+',u) for u in urls), 'sitemap scope')
+              require(hashlib.sha256('\n'.join(urls).encode()).hexdigest() == digest, 'sitemap membership')
+
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.meta, self.canon, self.headings, self.area = [], [], 0, 0
+
+              def handle_starttag(self, tag, attrs):
+                  a = {k:(v or '').strip() for k,v in attrs}
+                  if tag == 'meta':
+                      name = a.get('name','').lower()
+                      require(name not in ('googlebot','bingbot') and a.get('http-equiv','').lower()!='refresh', 'unexpected directive')
+                      if name == 'robots':
+                          self.meta.append(set(re.split(r'[,\s]+',a.get('content','').lower())))
+                  if tag == 'link' and 'canonical' in a.get('rel','').lower().split():
+                      self.canon.append(a.get('href'))
+                  if tag == 'h1':
+                      self.headings += 1
+                  if tag == 'script':
+                      src = a.get('src','')
+                      require(not src.startswith('/b140/from-'), 'unexpected regional script')
+                      self.area += int(src == '/b140/area.js')
+                  if tag == 'a':
+                      require(not re.match(r'^(?:tel:|mailto:|line:|(?:https?:)?//(?:www\.)?(?:line\.me|lin\.ee)/)',a.get('href',''),re.I), 'direct contact')
+                  if tag == 'form':
+                      require(not a.get('action'), 'unexpected form')
+
+          def check_html(data, head, kind, path):
+              p = Page()
+              p.feed(data.decode('utf-8'))
+              p.close()
+              require(p.headings == 1 and len(p.meta) == 1, 'headings or robots')
+              m = p.meta[0]
+              if kind != '404':
+                  require(p.area == 1 and p.canon == [origin+path], 'canonical or area script')
+                  require('follow' in m and not (m|head) & {'none','nofollow'}, 'follow')
+              if kind == 'index':
+                  require('index' in m and 'noindex' not in (m|head), 'article excluded')
+                  return 'eligible-tag'
+              require('noindex' in m and not (m|head) & {'all','index'}, 'noindex')
+              return 'noindex' if kind=='home' else ''
+
+          def check(path,kind):
+              status = 404 if kind=='404' else 200
+              types = {'robots':{'text/plain'}, 'sitemap':{'application/xml','text/xml'},
+                       'handoff':{'text/javascript','application/javascript'}}.get(kind,{'text/html'})
+              for attempt in range(2):
+                  time.sleep(0.72)
+                  conn = http.client.HTTPSConnection(host,timeout=20)
+                  try:
+                      conn.request('GET',path,headers={'Cache-Control':'no-cache','User-Agent':'PublicGuideReview/1.0'})
+                      r = conn.getresponse()
+                      data = r.read(4_000_001)
+                  finally:
+                      conn.close()
+                  if r.status!=429 or attempt:
+                      break
+                  retry = r.getheader('Retry-After','60')
+                  require(retry.isdecimal() and int(retry)<=120,'rate limited')
+                  print('RATE_LIMIT',path)
+                  time.sleep(max(int(retry),60))
+              require(r.status==status, 'HTTP '+str(r.status))
+              mime = r.headers.get_content_type()
+              require(0<len(data)<=4_000_000 and len(r.headers.get_all('Content-Type',[]))==1 and mime in types,'invalid size or MIME')
+              require(not r.headers.get_all('Refresh') and not r.headers.get_all('Location'),'unexpected redirect')
+              require(all(h.split(';')[0].strip().lower()=='inline' for h in r.headers.get_all('Content-Disposition',[])), 'unexpected download')
+              require(r.headers.get_content_charset('utf-8').lower() in ('utf-8','utf8'),'unexpected encoding')
+              nosniff = r.getheader('X-Content-Type-Options','').strip().lower()=='nosniff'
+              referrer = r.getheader('Referrer-Policy','').strip().lower()=='no-referrer'
+              directives = set(re.split(r'[,\s:]+',r.getheader('X-Robots-Tag','').lower()))
+              note = ''
+              if kind=='handoff':
+                  note = hashlib.sha256(data).hexdigest()
+                  require(note==script_digest,'area script mismatch')
+              elif kind=='sitemap':
+                  urls = sorted(e.text for e in ET.fromstring(data).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc'))
+                  verify_list(urls)
+                  listing.write_text('\n'.join(urls),encoding='utf-8')
+                  note = str(len(urls))
+              elif kind=='robots':
+                  lines = [s.strip() for s in data.decode('utf-8').splitlines() if s.strip() and not s.strip().startswith('#')]
+                  require(lines==['User-agent: *','Allow: /','Sitemap: '+origin+'/sitemap.xml'],'robots changed')
+              else:
+                  note = check_html(data,directives,kind,path)
+              print('GUIDE',time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),path,r.status,kind,mime,note or '-',int(nosniff),int(referrer),int(bool(directives- {''})),sep='|')
+
+          if sys.argv[1]=='base':
+              work = [('/b140/area.js','handoff'),('/','home'),('/sitemap.xml','sitemap'),
+                      ('/robots.txt','robots'),('/om-absent-b140-verify/','404')]
+          else:
+              urls = listing.read_text(encoding='utf-8').splitlines()
+              verify_list(urls)
+              work = [(u[len(origin):],'index') for u in urls[int(sys.argv[1]):int(sys.argv[2])]]
+          for path,kind in work:
+              try:
+                  check(path,kind)
+              except Exception:
+                  print('FAILED',kind,path)
+                  raise
+          print('Verified',len(work))
+          PY
+          python3 -I -u "$RUNNER_TEMP/guide_check.py" base
+      - name: Verify articles 1 to 100
+        run: python3 -I -u "$RUNNER_TEMP/guide_check.py" 0 100
+      - name: Verify articles 101 to 200
+        run: python3 -I -u "$RUNNER_TEMP/guide_check.py" 100 200
+      - name: Verify articles 201 to 290
+        run: python3 -I -u "$RUNNER_TEMP/guide_check.py" 200 290
